@@ -1,0 +1,61 @@
+<div class="relative" [ngClass]="widthClass">
+
+    <!-- Button -->
+        <button (click)="toggle()" [disabled]="disabled" class="w-full px-4 py-2 bg-white border border-gray-200 
+           rounded-2xl shadow-sm
+           flex justify-between items-center
+           hover:border-blue-400
+            transition duration-200"
+            [class.opacity-60]="disabled">
+        <span class="text-sm font-medium" [ngClass]="selected ? 'text-gray-700' : 'text-gray-400'">
+            {{ selected || placeholder }}
+        </span>
+
+        <lucide-icon name="chevron-down" class="w-4 h-4 text-gray-500 transition-transform duration-200"
+            [class.rotate-180]="isOpen">
+        </lucide-icon>
+    </button>
+
+    <!-- Dropdown -->
+        <div *ngIf="isOpen" @dropdownAnimation
+                 class="absolute w-full bg-white rounded-2xl
+                     shadow-[0_10px_30px_rgba(0,0,0,0.08)]
+                     border border-gray-100
+                     overflow-hidden z-50"
+                 [ngClass]="direction === 'up' ? 'bottom-full mb-2 origin-bottom' : 'mt-2 origin-top'">
+
+        <!-- Search input -->
+        <div *ngIf="searchable" class="px-3 pt-3 pb-2 border-b border-gray-100">
+            <div class="relative">
+                <lucide-icon name="search" class="absolute left-2 right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></lucide-icon>
+                <input type="text" [(ngModel)]="searchText"
+                    placeholder="Tìm kiếm..."
+                    (click)="$event.stopPropagation()"
+                    class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent bg-gray-50" />
+            </div>
+        </div>
+
+        <!-- Items list -->
+        <div class="max-h-60 overflow-y-auto">
+            <div *ngFor="let item of filteredItems"
+                 (click)="selectItem(item)"
+                 class="px-4 py-3 text-sm font-medium
+                        cursor-pointer transition
+                        hover:bg-blue-50"
+                 [ngClass]="{
+                   'bg-blue-100 text-blue-600': getLabel(item) === selected
+                 }">
+
+                {{ getLabel(item) }}
+
+            </div>
+
+            <!-- No results -->
+            <div *ngIf="searchable && filteredItems.length === 0" class="px-4 py-3 text-sm text-gray-400 text-center italic">
+                Không tìm thấy kết quả
+            </div>
+        </div>
+
+    </div>
+
+</div>

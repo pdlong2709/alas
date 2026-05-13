@@ -1,0 +1,252 @@
+<app-auth-layout [title]="title | async" [subtitle]="subtitle">
+    @if(!(isOtpVerifySection$ | async)) {
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-6">
+        @if(errorMessage$|async; as error) {
+        <div class="p-4 bg-red-50 border border-red-200 rounded-xl">
+            <div class="flex items-center">
+                <lucide-icon name="circle-alert" class="h-5 w-5 text-red-600 mr-2" />
+                <span class="text-red-700">{{error}}</span>
+            </div>
+        </div>
+        }
+
+        <!-- Full Name  -->
+        <div>
+            <label for="fullName" class="block text-sm font-medium text-gray-700 mb-2">
+                Họ và tên
+            </label>
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <lucide-icon name="user" class="h-5 w-5 text-gray-400" />
+                </div>
+                <input id="fullName" type="text" name="fullName" formControlName="fullName"
+                    class='w-full pl-10 pr-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition'
+                    [ngClass]="formErrors['fullName'] ? 'border-red-300' : 'border-gray-300'" placeholder="Nguyễn Văn A"
+                    [disabled]="(isLoading$ | async) ?? false" />
+            </div>
+            <!-- errors.fullName -->
+            @if(formErrors['fullName']) {
+            <p class="mt-2 text-sm text-red-600 flex items-center">
+                <lucide-icon name="circle-alert" class="h-4 w-4 mr-1" />
+                {{formErrors['fullName']}}
+            </p>
+            }
+        </div>
+
+        <!-- Email -->
+        <div>
+            <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+                Email
+            </label>
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <lucide-icon name="mail" class="h-5 w-5 text-gray-400" />
+                </div>
+                <input type="email" name="email" id="email" formControlName="email"
+                    class="w-full pl-10 pr-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    [ngClass]="formErrors['email'] ? 'border-red-300' : 'border-gray-300'" placeholder="you@example.com"
+                    [disabled]="(isLoading$ | async) ?? false" />
+            </div>
+            @if(formErrors['email']) {
+            <p class="mt-2 text-sm text-red-600 flex items-center">
+                <lucide-icon name="circle-alert" class="h-4 w-4 mr-1" />
+                {{formErrors['email']}}
+            </p>
+            }
+        </div>
+
+        <!-- Password -->
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+                Mật khẩu
+            </label>
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <lucide-icon name="lock" class="h-5 w-5 text-gray-400" />
+                </div>
+                <input [type]="showPassword() ? 'text' : 'password'" id="password" name="password"
+                    formControlName="password" class="w-full pl-10 pr-12 py-3 border rounded-xl focus:outline-none
+                    focus:ring-2 focus:ring-blue-500 transition" [ngClass]="{
+                        'border-red-300': formErrors['password'],
+                    'border-gray-300': !formErrors['password']
+                    }" placeholder="••••••••" [disabled]="(isLoading$ | async) ?? false" />
+                <button type="button" (click)="setShowPassword()"
+                    class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                    @if(showPassword()){
+                    <lucide-icon name="eye-off" class="h-5 w-5 text-gray-400 hover:text-gray-600" />
+
+                    }
+                    @else{
+                    <lucide-icon name="eye" class="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                    }
+                </button>
+            </div>
+
+            <!-- Password Strength Indicator -->
+            @if(passwordVal()){
+            <div class="mt-3">
+                <div class="flex justify-between text-sm mb-1">
+                    <span>Độ mạnh mật khẩu:</span>
+                    <span class="font-medium">{{ strengthText() }}</span>
+                </div>
+
+                <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full transition-all duration-300" [ngClass]="strengthColor()"
+                        [style.width.%]="strengthPercent()">
+                    </div>
+                </div>
+
+                <div class="mt-2 text-xs text-gray-600 space-y-1">
+                    <div class="flex items-center">
+                        <lucide-icon name="circle-check-big" class="h-3 w-3 mr-1" [ngClass]="{
+                        'text-green-500' : (passwordVal()?.length || 0) >= 6,
+                        'text-gray-300': (passwordVal()?.length || 0) < 6
+                    }" />
+                        Ít nhất 6 ký tự
+                    </div>
+                </div>
+            </div>
+            }
+
+            @if(formErrors['password']) {
+            <p class="mt-2 text-sm text-red-600 flex items-center">
+                <lucide-icon name="circle-alert" class="h-4 w-4 mr-1" />
+                {{formErrors['password']}}
+            </p>
+            }
+        </div>
+
+        <!-- Confirm Password -->
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+                Xác nhận mật khẩu
+            </label>
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <lucide-icon name="lock" class="h-5 w-5 text-gray-400" />
+                </div>
+                <input [type]="showConfirmPassword() ? 'text' : 'password'" name="confirmPassword" id="confirmPassword"
+                    formControlName="confirmPassword"
+                    class="w-full pl-10 pr-12 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    [ngClass]="{
+                        'border-red-300': formErrors['confirmPassword'],
+                    'border-gray-300': !formErrors['confirmPassword']
+                    }" placeholder="••••••••" [disabled]="(isLoading$ | async) ?? false" />
+                <button type="button" (click)="setShowConfirmPassword()"
+                    class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                    @if(showConfirmPassword()){
+                    <lucide-icon name="eye-off" class="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                    }
+                    @else{
+                    <lucide-icon name="eye" class="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                    }
+                </button>
+            </div>
+            @if(formErrors['confirmPassword']) {
+            <p class="mt-2 text-sm text-red-600 flex items-center">
+                <lucide-icon name="circle-alert" class="h-4 w-4 mr-1" />
+                {{formErrors['confirmPassword']}}
+            </p>
+            }
+        </div>
+
+        <!-- Terms -->
+        <div class="space-y-4">
+            <div class="flex items-start">
+                <input type="checkbox" id="agreeToTerms" name="agreeToTerms" formControlName="agreeToTerms"
+                    class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded mt-1"
+                    [disabled]="(isLoading$ | async) ?? false" />
+                <label for="agreeToTerms" class="ml-2 block text-sm text-gray-700">
+                    Tôi đồng ý với {{' '}}
+                    <a routerLink="/termsOfService" class="text-blue-600 hover:text-blue-800 font-medium">Điều khoản dịch
+                        vụ</a>
+                    {{' '}}và{{' '}}
+                    <a routerLink="/privacyPolicy" class="text-blue-600 hover:text-blue-800 font-medium">Chính sách bảo
+                        mật</a>
+                </label>
+            </div>
+            @if(formErrors['agreeToTerms']) {
+            <p class="text-sm text-red-600 flex items-center">
+                <lucide-icon name="circle-alert" class="h-4 w-4 mr-1" />
+                {{formErrors['agreeToTerms']}}
+            </p>
+            }
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" [disabled]="(isLoading$ | async) ?? false"
+            class="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed relative group">
+            <div
+                class="absolute inset-0 bg-gradient-to-r from-blue-700 to-purple-700 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity">
+            </div>
+            <span class="relative">
+                @if((isLoading$ | async) ?? false) {
+                <div class="flex items-center justify-center">
+                    <div class="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2">
+                    </div>
+                    Đang tạo tài khoản...
+                </div>
+                } @else {
+                Tạo tài khoản
+                }
+            </span>
+        </button>
+
+        <!-- Divider -->
+        <div class="relative">
+            <div class="absolute inset-0 flex items-center">
+                <div class="w-full border-t border-gray-300"></div>
+            </div>
+            <div class="relative flex justify-center text-sm">
+                <span class="px-2 bg-white text-gray-500">Hoặc đăng ký với</span>
+            </div>
+        </div>
+
+        <div class="mt-4 relative w-full group z-0">
+
+            <div class="w-full flex items-center justify-center space-x-3 p-3 rounded-xl border border-red-200 bg-red-50 text-red-700
+                transition-all duration-300 ease-out
+                hover:bg-red-100 hover:shadow-md hover:-translate-y-0.5
+                group-active:scale-[0.98] group-active:bg-red-200 group-active:shadow-sm group-active:translate-y-0
+                cursor-pointer select-none">
+
+                <svg class="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                        fill="#4285F4" />
+                    <path
+                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                        fill="#34A853" />
+                    <path
+                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                        fill="#FBBC05" />
+                    <path
+                        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                        fill="#EA4335" />
+                </svg>
+
+                <span class="font-medium">Tiếp tục với Google</span>
+            </div>
+
+            <div class="absolute inset-0 opacity-0 overflow-hidden z-10 cursor-pointer">
+                <asl-google-signin-button type="standard" size="large" text="signin_with" [width]="400">
+                </asl-google-signin-button>
+            </div>
+        </div>
+
+        <!-- Login Link -->
+        <div class="text-center pt-4 border-t border-gray-200">
+            <p class="text-gray-600">
+                Đã có tài khoản?{{' '}}
+                <a routerLink="/login" class="font-semibold text-blue-600 hover:text-blue-800 transition-colors">
+                    Đăng nhập ngay
+                </a>
+            </p>
+        </div>
+    </form>
+    }@else {
+    <app-verify-otp (submitOtp)="onOtpSubmit($event)" (resend)="onResendOtp()" (goBackEvent)="onGoBack()"
+        (toLoginEvent)="toLogin()" [errorMessage$]="errorMessage$" [isLoading$]=" isLoading$"
+        [verifyOtpState$]="verifyOtpState$"></app-verify-otp>
+    }
+</app-auth-layout>

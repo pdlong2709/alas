@@ -1,0 +1,1988 @@
+<!-- Main container -->
+<div
+  class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50/30 transition-all duration-300"
+  [class.fullscreen]="isFullscreen"
+  [class.mobile-fullscreen]="isMobileFullscreen && !isFullscreen"
+>
+  <!-- Header - ẩn hoàn toàn trên mobile khi ở chế độ chat -->
+  <app-header *ngIf="!isFullscreen && !isMobileFullscreen"></app-header>
+
+  <main
+    [class.py-8]="!isFullscreen && !isMobileFullscreen"
+    [class.lg:py-12]="!isFullscreen && !isMobileFullscreen"
+    [class.py-0]="isFullscreen || isMobileFullscreen"
+    class="transition-all duration-300"
+    [class.pt-14]="isMobileFullscreen && !isFullscreen"
+  >
+    <!-- Loading State -->
+    <div
+      *ngIf="isInitialLoading$ | async"
+      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+    >
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-0 md:gap-4 lg:gap-6">
+        <!-- Sidebar Skeleton -->
+        <div class="lg:col-span-4 xl:col-span-3">
+          <div
+            class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-indigo-100/50 p-5 animate-pulse"
+          >
+            <div class="h-7 bg-slate-200 rounded-lg w-32 mb-4"></div>
+            <div class="space-y-3">
+              <div
+                *ngFor="let i of [1, 2, 3, 4, 5]"
+                class="h-20 bg-slate-100 rounded-xl"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Area Skeleton -->
+        <div class="lg:col-span-8 xl:col-span-9">
+          <div
+            class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-indigo-100/50 h-[650px] flex flex-col"
+          >
+            <div class="flex-1 p-5 space-y-4">
+              <div *ngFor="let i of [1, 2, 3]" class="flex gap-3">
+                <div
+                  class="w-9 h-9 bg-slate-200 rounded-full animate-pulse"
+                ></div>
+                <div class="flex-1">
+                  <div
+                    class="h-20 bg-slate-100 rounded-2xl animate-pulse"
+                  ></div>
+                </div>
+              </div>
+            </div>
+            <div class="p-5 border-t border-indigo-100/50">
+              <div class="h-12 bg-slate-100 rounded-xl animate-pulse"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div
+      *ngIf="!(isInitialLoading$ | async)"
+      class="mx-auto transition-all duration-300"
+      [ngClass]="{
+        'mt-10 max-w-7xl px-4 sm:px-6 lg:px-8':
+          !isFullscreen && !isMobileFullscreen,
+        'mt-0 container-fluid px-0': isFullscreen || isMobileFullscreen,
+      }"
+    >
+      <!-- Mobile Header (chỉ hiển thị trên mobile - đây là header duy nhất) -->
+      <div
+        *ngIf="isMobileFullscreen && !isFullscreen"
+        class="lg:hidden mobile-header fixed top-0 left-0 right-0 z-40"
+      >
+        <div class="glass-header px-4 py-3 flex items-center justify-between">
+          <!-- LEFT BUTTON -->
+          <button
+            (click)="toggleMobileSidebar()"
+            class="menu-btn w-10 h-10 min-w-[40px] min-h-[40px] flex-shrink-0 rounded-full bg-white/10 backdrop-blur-sm hover:bg-white/20 transition-all duration-300 flex items-center justify-center"
+          >
+            <lucide-icon name="menu" class="w-5 h-5 text-white"></lucide-icon>
+          </button>
+
+          <!-- TITLE -->
+          <div class="flex-1 mx-2 overflow-hidden">
+            <span
+              class="text-white font-semibold text-sm truncate block text-center"
+            >
+              {{ selectedSession?.title || "ALAS" }}
+            </span>
+          </div>
+
+          <!-- RIGHT BUTTON -->
+          <button
+            (click)="goToHome()"
+            class="exit-btn w-10 h-10 min-w-[40px] min-h-[40px] flex-shrink-0 rounded-full bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 transition-all duration-300 flex items-center justify-center shadow-lg shadow-rose-500/25"
+            title="Về trang chủ"
+          >
+            <lucide-icon
+              name="log-out"
+              class="w-4 h-4 text-white"
+            ></lucide-icon>
+          </button>
+        </div>
+
+        <div
+          class="header-glow h-[2px] bg-gradient-to-r from-transparent via-indigo-400 to-transparent"
+        ></div>
+      </div>
+
+      <!-- Mobile Sidebar Overlay -->
+      <div
+        *ngIf="mobileSidebarOpen && (isMobileFullscreen || isFullscreen)"
+        class="lg:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-md transition-all duration-300 animate-fadeIn"
+        (click)="closeMobileSidebar()"
+      ></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-6">
+        <!-- Sidebar -->
+        <div
+          *ngIf="!isFullscreen"
+          class="lg:col-span-4 xl:col-span-3 transition-all duration-300"
+        >
+          <!-- Desktop Sidebar -->
+          <div
+            class="hidden lg:block sticky top-24 space-y-4"
+            style="height: calc(100vh - 6.5rem)"
+          >
+            <!-- New Chat Button -->
+            <button
+              (click)="createNewChat()"
+              [disabled]="isLoading()"
+              class="w-full group relative overflow-hidden bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-600 text-white rounded-xl p-4 shadow-lg shadow-indigo-600/25 transition-all duration-300 hover:shadow-xl hover:shadow-indigo-600/30 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+            >
+              <div
+                class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"
+              ></div>
+              <div class="relative flex items-center justify-center gap-3">
+                <lucide-icon
+                  name="message-square-plus"
+                  class="w-5 h-5"
+                ></lucide-icon>
+                <span class="font-medium">Tạo chat mới</span>
+              </div>
+            </button>
+
+            <!-- Chat History -->
+            <div
+              class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-indigo-100/50 overflow-hidden flex flex-col"
+              style="height: calc(100% - 80px)"
+            >
+              <div
+                class="p-5 border-b border-indigo-100/50 bg-gradient-to-r from-indigo-50/50 to-purple-50/50 flex-shrink-0"
+              >
+                <div class="flex items-center justify-between mb-4">
+                  <h2
+                    class="font-semibold text-gray-800 flex items-center gap-2"
+                  >
+                    <lucide-icon
+                      name="messages-square"
+                      class="w-5 h-5 text-indigo-600"
+                    ></lucide-icon>
+                    Lịch sử chat
+                  </h2>
+                  <span
+                    class="text-xs px-2.5 py-1 bg-indigo-100 text-indigo-700 rounded-full font-medium"
+                  >
+                    {{ chatSessions.length }} phiên
+                  </span>
+                </div>
+
+                <div class="relative">
+                  <lucide-icon
+                    name="search"
+                    class="w-4 h-4 text-indigo-400 absolute left-3 top-1/2 -translate-y-1/2"
+                  ></lucide-icon>
+                  <input
+                    type="text"
+                    [(ngModel)]="searchTitle"
+                    (ngModelChange)="searchChatSessions()"
+                    placeholder="Tìm kiếm chat..."
+                    class="w-full pl-12 pr-9 py-2.5 text-sm bg-white/70 border border-indigo-200/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all"
+                  />
+                  <button
+                    *ngIf="searchTitle"
+                    (click)="clearSearch()"
+                    class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors"
+                  >
+                    <lucide-icon name="x" class="w-4 h-4"></lucide-icon>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex-1 overflow-y-auto min-h-0 p-3 space-y-4">
+                <!-- Today's Chats -->
+                <div *ngIf="todaySessions.length > 0">
+                  <div
+                    class="flex items-center gap-2 px-2 mb-2 sticky top-0 bg-white/80 backdrop-blur-sm z-10 py-1"
+                  >
+                    <div
+                      class="text-xs font-semibold text-indigo-400 uppercase tracking-wider"
+                    >
+                      Hôm nay
+                    </div>
+                    <div
+                      class="flex-1 h-px bg-gradient-to-r from-indigo-200 to-transparent"
+                    ></div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <ng-container *ngFor="let session of todaySessions">
+                      <div
+                        (click)="selectChatSession(session)"
+                        [class]="
+                          'group relative p-3 rounded-xl cursor-pointer transition-all duration-200 ' +
+                          (selectedSession?.id === session.id
+                            ? 'bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 shadow-md'
+                            : 'hover:bg-indigo-50/50 border border-transparent') +
+                          (isLoading() ? ' opacity-50 pointer-events-none' : '')
+                        "
+                      >
+                        <div class="flex items-start gap-3">
+                          <div class="relative flex-shrink-0">
+                            <div
+                              class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold text-sm shadow-md shadow-indigo-500/30"
+                            >
+                              {{ session.title.charAt(0).toUpperCase() }}
+                            </div>
+                            <div
+                              *ngIf="sessionHasWarning(session.id)"
+                              class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center shadow-md warning-badge-pulse"
+                              title="Có câu trả lời chứa cảnh báo"
+                            >
+                              <lucide-icon
+                                name="alert-triangle"
+                                class="w-3 h-3 text-white"
+                              ></lucide-icon>
+                            </div>
+                          </div>
+                          <div class="flex-1 min-w-0">
+                            <div
+                              class="flex items-center justify-between gap-2"
+                            >
+                              <div
+                                class="flex items-center gap-2 flex-1 min-w-0"
+                              >
+                                <p
+                                  class="text-sm font-medium text-gray-900 truncate"
+                                >
+                                  {{ session.title }}
+                                </p>
+                                <lucide-icon
+                                  *ngIf="sessionHasWarning(session.id)"
+                                  name="alert-triangle"
+                                  class="w-3.5 h-3.5 text-amber-600 flex-shrink-0"
+                                  title="Có câu trả lời chứa cảnh báo"
+                                ></lucide-icon>
+                              </div>
+                              <button
+                                *ngIf="
+                                  !renameMode ||
+                                  sessionToRename?.id !== session.id
+                                "
+                                (click)="toggleRenameMode(session, $event)"
+                                [disabled]="isLoading()"
+                                class="flex-shrink-0 p-1 opacity-0 group-hover:opacity-100 hover:bg-white rounded-lg transition-all disabled:opacity-0"
+                              >
+                                <lucide-icon
+                                  name="edit-2"
+                                  class="w-3.5 h-3.5 text-indigo-500"
+                                ></lucide-icon>
+                              </button>
+                            </div>
+                            <div class="flex items-center gap-2 mt-1.5">
+                              <!-- <span
+                                [class]="
+                                  'text-xs px-2 py-0.5 rounded-full font-medium ' +
+                                  getComplexityClass(session.complexityLevel)
+                                "
+                              >
+                                {{
+                                  getComplexityLabel(session.complexityLevel)
+                                }}
+                              </span> -->
+                              <span class="text-xs text-indigo-400">{{
+                                formatTime(session.createdAt)
+                              }}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div
+                          *ngIf="
+                            renameMode && sessionToRename?.id === session.id
+                          "
+                          class="mt-2"
+                          (click)="$event.stopPropagation()"
+                        >
+                          <input
+                            #renameInput
+                            type="text"
+                            [(ngModel)]="newTitle"
+                            (keyup.enter)="renameChatSession()"
+                            (keyup.escape)="cancelRename()"
+                            (blur)="cancelRename()"
+                            class="w-full px-3 py-2 text-sm bg-white border-2 border-indigo-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                            placeholder="Nhập tên mới..."
+                          />
+                        </div>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+
+                <!-- Yesterday's Chats -->
+                <div *ngIf="yesterdaySessions.length > 0">
+                  <div
+                    class="flex items-center gap-2 px-2 mb-2 sticky top-0 bg-white/80 backdrop-blur-sm z-10 py-1"
+                  >
+                    <div
+                      class="text-xs font-semibold text-indigo-400 uppercase tracking-wider"
+                    >
+                      Hôm qua
+                    </div>
+                    <div
+                      class="flex-1 h-px bg-gradient-to-r from-indigo-200 to-transparent"
+                    ></div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <ng-container *ngFor="let session of yesterdaySessions">
+                      <div
+                        (click)="selectChatSession(session)"
+                        [class]="
+                          'group p-3 rounded-xl cursor-pointer transition-all duration-200 border border-transparent ' +
+                          (selectedSession?.id === session.id
+                            ? 'bg-gradient-to-r from-indigo-50 to-purple-50 border-indigo-200 shadow-md'
+                            : 'hover:bg-indigo-50/50') +
+                          (isLoading() ? ' opacity-50 pointer-events-none' : '')
+                        "
+                      >
+                        <div class="flex items-start gap-3">
+                          <div class="relative flex-shrink-0">
+                            <div
+                              class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-400 to-purple-400 flex items-center justify-center text-white font-semibold text-sm shadow-md"
+                            >
+                              {{ session.title.charAt(0).toUpperCase() }}
+                            </div>
+                            <div
+                              *ngIf="sessionHasWarning(session.id)"
+                              class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center shadow-md warning-badge-pulse"
+                              title="Có câu trả lời chứa cảnh báo"
+                            >
+                              <lucide-icon
+                                name="alert-triangle"
+                                class="w-3 h-3 text-white"
+                              ></lucide-icon>
+                            </div>
+                          </div>
+                          <div class="flex-1 min-w-0">
+                            <div
+                              class="flex items-center justify-between gap-2"
+                            >
+                              <div
+                                class="flex items-center gap-2 flex-1 min-w-0"
+                              >
+                                <p
+                                  class="text-sm font-medium text-gray-900 truncate"
+                                >
+                                  {{ session.title }}
+                                </p>
+                                <lucide-icon
+                                  *ngIf="sessionHasWarning(session.id)"
+                                  name="alert-triangle"
+                                  class="w-3.5 h-3.5 text-amber-600 flex-shrink-0"
+                                  title="Có câu trả lời chứa cảnh báo"
+                                ></lucide-icon>
+                              </div>
+                              <button
+                                *ngIf="
+                                  !renameMode ||
+                                  sessionToRename?.id !== session.id
+                                "
+                                (click)="toggleRenameMode(session, $event)"
+                                [disabled]="isLoading()"
+                                class="flex-shrink-0 p-1 opacity-0 group-hover:opacity-100 hover:bg-white rounded-lg transition-all disabled:opacity-0"
+                              >
+                                <lucide-icon
+                                  name="edit-2"
+                                  class="w-3.5 h-3.5 text-indigo-500"
+                                ></lucide-icon>
+                              </button>
+                            </div>
+                            <div class="flex items-center gap-2 mt-1.5">
+                              <!-- <span
+                                [class]="
+                                  'text-xs px-2 py-0.5 rounded-full font-medium ' +
+                                  getComplexityClass(session.complexityLevel)
+                                "
+                              >
+                                {{
+                                  getComplexityLabel(session.complexityLevel)
+                                }}
+                              </span> -->
+                              <span class="text-xs text-indigo-400">{{
+                                formatDate(session.createdAt)
+                              }}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div
+                          *ngIf="
+                            renameMode && sessionToRename?.id === session.id
+                          "
+                          class="mt-2"
+                          (click)="$event.stopPropagation()"
+                        >
+                          <input
+                            #renameInput
+                            type="text"
+                            [(ngModel)]="newTitle"
+                            (keyup.enter)="renameChatSession()"
+                            (keyup.escape)="cancelRename()"
+                            (blur)="cancelRename()"
+                            class="w-full px-3 py-2 text-sm bg-white border-2 border-indigo-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                            placeholder="Nhập tên mới..."
+                          />
+                        </div>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+
+                <!-- Older Chats -->
+                <div *ngIf="olderSessions.length > 0">
+                  <div
+                    class="flex items-center gap-2 px-2 mb-2 sticky top-0 bg-white/80 backdrop-blur-sm z-10 py-1"
+                  >
+                    <div
+                      class="text-xs font-semibold text-indigo-400 uppercase tracking-wider"
+                    >
+                      Cũ hơn
+                    </div>
+                    <div
+                      class="flex-1 h-px bg-gradient-to-r from-indigo-200 to-transparent"
+                    ></div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <ng-container *ngFor="let session of olderSessions">
+                      <div
+                        (click)="selectChatSession(session)"
+                        [class]="
+                          'group p-3 rounded-xl cursor-pointer transition-all duration-200 border border-transparent ' +
+                          (selectedSession?.id === session.id
+                            ? 'bg-gradient-to-r from-indigo-50 to-purple-50 border-indigo-200 shadow-md'
+                            : 'hover:bg-indigo-50/50') +
+                          (isLoading() ? ' opacity-50 pointer-events-none' : '')
+                        "
+                      >
+                        <div class="flex items-start gap-3">
+                          <div class="relative flex-shrink-0">
+                            <div
+                              class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-300 to-purple-300 flex items-center justify-center text-white font-semibold text-sm shadow-md"
+                            >
+                              {{ session.title.charAt(0).toUpperCase() }}
+                            </div>
+                            <div
+                              *ngIf="sessionHasWarning(session.id)"
+                              class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center shadow-md warning-badge-pulse"
+                              title="Có câu trả lời chứa cảnh báo"
+                            >
+                              <lucide-icon
+                                name="alert-triangle"
+                                class="w-3 h-3 text-white"
+                              ></lucide-icon>
+                            </div>
+                          </div>
+                          <div class="flex-1 min-w-0">
+                            <div
+                              class="flex items-center justify-between gap-2"
+                            >
+                              <div
+                                class="flex items-center gap-2 flex-1 min-w-0"
+                              >
+                                <p
+                                  class="text-sm font-medium text-gray-900 truncate"
+                                >
+                                  {{ session.title }}
+                                </p>
+                                <lucide-icon
+                                  *ngIf="sessionHasWarning(session.id)"
+                                  name="alert-triangle"
+                                  class="w-3.5 h-3.5 text-amber-600 flex-shrink-0"
+                                  title="Có câu trả lời chứa cảnh báo"
+                                ></lucide-icon>
+                              </div>
+                              <button
+                                *ngIf="
+                                  !renameMode ||
+                                  sessionToRename?.id !== session.id
+                                "
+                                (click)="toggleRenameMode(session, $event)"
+                                [disabled]="isLoading()"
+                                class="flex-shrink-0 p-1 opacity-0 group-hover:opacity-100 hover:bg-white rounded-lg transition-all disabled:opacity-0"
+                              >
+                                <lucide-icon
+                                  name="edit-2"
+                                  class="w-3.5 h-3.5 text-indigo-500"
+                                ></lucide-icon>
+                              </button>
+                            </div>
+                            <span class="text-xs text-indigo-400">{{
+                              formatDate(session.createdAt)
+                            }}</span>
+                          </div>
+                        </div>
+                        <div
+                          *ngIf="
+                            renameMode && sessionToRename?.id === session.id
+                          "
+                          class="mt-2"
+                          (click)="$event.stopPropagation()"
+                        >
+                          <input
+                            #renameInput
+                            type="text"
+                            [(ngModel)]="newTitle"
+                            (keyup.enter)="renameChatSession()"
+                            (keyup.escape)="cancelRename()"
+                            (blur)="cancelRename()"
+                            class="w-full px-3 py-2 text-sm bg-white border-2 border-indigo-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                            placeholder="Nhập tên mới..."
+                          />
+                        </div>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+
+                <!-- Empty State -->
+                <div
+                  *ngIf="chatSessions.length === 0"
+                  class="text-center py-12"
+                >
+                  <div
+                    class="w-20 h-20 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-4 rotate-12"
+                  >
+                    <lucide-icon
+                      name="message-square"
+                      class="w-10 h-10 text-indigo-400"
+                    ></lucide-icon>
+                  </div>
+                  <p class="text-sm font-medium text-gray-700 mb-1">
+                    Chưa có phiên chat nào
+                  </p>
+                  <p class="text-xs text-indigo-400">
+                    Bắt đầu cuộc trò chuyện mới với AI
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Sidebar (hiển thị khi click menu) -->
+          <div
+            *ngIf="mobileSidebarOpen && (isMobileFullscreen || isFullscreen)"
+            class="lg:hidden mobile-sidebar fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] overflow-y-auto"
+          >
+            <div class="sidebar-header-gradient p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center"
+                  >
+                    <img
+                      src="/logo1.png"
+                      alt="AI"
+                      class="w-6 h-6 object-contain"
+                    />
+                  </div>
+                  <div>
+                    <h2 class="text-white font-bold text-lg">Trò chuyện</h2>
+                    <p class="text-white/60 text-xs">Quản lý hội thoại</p>
+                  </div>
+                </div>
+                <button
+                  (click)="closeMobileSidebar()"
+                  class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 transition-all duration-300 flex items-center justify-center"
+                >
+                  <lucide-icon
+                    name="x"
+                    class="w-4 h-4 text-white"
+                  ></lucide-icon>
+                </button>
+              </div>
+
+              <button
+                (click)="createNewChat(); closeMobileSidebar()"
+                [disabled]="isLoading()"
+                class="w-full bg-white/10 hover:bg-white/20 text-white rounded-xl py-3 px-4 backdrop-blur-sm transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                <lucide-icon
+                  name="message-square-plus"
+                  class="w-4 h-4"
+                ></lucide-icon>
+                <span class="font-medium text-sm">Tạo cuộc trò chuyện mới</span>
+              </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-4 bg-white">
+              <div class="relative">
+                <lucide-icon
+                  name="search"
+                  class="w-4 h-4 text-indigo-400 absolute left-3 top-1/2 -translate-y-1/2"
+                ></lucide-icon>
+                <input
+                  type="text"
+                  [(ngModel)]="searchTitle"
+                  (ngModelChange)="searchChatSessions()"
+                  placeholder="Tìm kiếm cuộc trò chuyện..."
+                  class="w-full pl-10 pr-10 py-2.5 text-sm bg-indigo-50/50 border border-indigo-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400/50 focus:border-indigo-400 transition-all"
+                />
+                <button
+                  *ngIf="searchTitle"
+                  (click)="clearSearch()"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-indigo-400 hover:text-indigo-600"
+                >
+                  <lucide-icon name="x" class="w-3.5 h-3.5"></lucide-icon>
+                </button>
+              </div>
+
+              <div class="space-y-3">
+                <!-- Today's Chats -->
+                <div *ngIf="todaySessions.length > 0">
+                  <div class="flex items-center gap-2 px-2 mb-2">
+                    <div class="w-1.5 h-1.5 bg-indigo-400 rounded-full"></div>
+                    <div
+                      class="text-xs font-semibold text-indigo-500 uppercase tracking-wide"
+                    >
+                      Hôm nay
+                    </div>
+                  </div>
+                  <div class="space-y-2">
+                    <ng-container *ngFor="let session of todaySessions">
+                      <div
+                        (click)="
+                          selectChatSession(session); closeMobileSidebar()
+                        "
+                        class="p-3 rounded-xl bg-white border border-indigo-100 hover:bg-indigo-50 transition-all cursor-pointer"
+                      >
+                        <div class="flex items-start gap-3">
+                          <div
+                            class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold text-sm"
+                          >
+                            {{ session.title.charAt(0).toUpperCase() }}
+                          </div>
+                          <div class="flex-1">
+                            <p class="text-sm font-medium text-gray-800">
+                              {{ session.title }}
+                            </p>
+                            <p class="text-xs text-indigo-400 mt-1">
+                              {{ formatTime(session.createdAt) }}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+
+                <!-- Yesterday's Chats -->
+                <div *ngIf="yesterdaySessions.length > 0">
+                  <div class="flex items-center gap-2 px-2 mb-2 mt-4">
+                    <div class="w-1.5 h-1.5 bg-purple-400 rounded-full"></div>
+                    <div
+                      class="text-xs font-semibold text-purple-500 uppercase tracking-wide"
+                    >
+                      Hôm qua
+                    </div>
+                  </div>
+                  <div class="space-y-2">
+                    <ng-container *ngFor="let session of yesterdaySessions">
+                      <div
+                        (click)="
+                          selectChatSession(session); closeMobileSidebar()
+                        "
+                        class="p-3 rounded-xl bg-white border border-indigo-100 hover:bg-indigo-50 transition-all cursor-pointer"
+                      >
+                        <div class="flex items-start gap-3">
+                          <div
+                            class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-400 to-purple-400 flex items-center justify-center text-white font-semibold text-sm"
+                          >
+                            {{ session.title.charAt(0).toUpperCase() }}
+                          </div>
+                          <div class="flex-1">
+                            <p class="text-sm font-medium text-gray-800">
+                              {{ session.title }}
+                            </p>
+                            <p class="text-xs text-indigo-400 mt-1">
+                              {{ formatDate(session.createdAt) }}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+
+                <!-- Older Chats -->
+                <div *ngIf="olderSessions.length > 0">
+                  <div class="flex items-center gap-2 px-2 mb-2 mt-4">
+                    <div class="w-1.5 h-1.5 bg-slate-400 rounded-full"></div>
+                    <div
+                      class="text-xs font-semibold text-slate-500 uppercase tracking-wide"
+                    >
+                      Cũ hơn
+                    </div>
+                  </div>
+                  <div class="space-y-2">
+                    <ng-container *ngFor="let session of olderSessions">
+                      <div
+                        (click)="
+                          selectChatSession(session); closeMobileSidebar()
+                        "
+                        class="p-3 rounded-xl bg-white border border-indigo-100 hover:bg-indigo-50 transition-all cursor-pointer"
+                      >
+                        <div class="flex items-start gap-3">
+                          <div
+                            class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-400 to-slate-500 flex items-center justify-center text-white font-semibold text-sm"
+                          >
+                            {{ session.title.charAt(0).toUpperCase() }}
+                          </div>
+                          <div class="flex-1">
+                            <p class="text-sm font-medium text-gray-800">
+                              {{ session.title }}
+                            </p>
+                            <p class="text-xs text-indigo-400 mt-1">
+                              {{ formatDate(session.createdAt) }}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 border-t border-indigo-100 bg-white">
+              <button
+                (click)="goToHome()"
+                class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-rose-600 text-white text-sm font-medium flex items-center justify-center gap-2"
+              >
+                <lucide-icon name="log-out" class="w-4 h-4"></lucide-icon>
+                Về trang chủ
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div
+          [class]="
+            (isFullscreen || isMobileFullscreen
+              ? 'col-span-12'
+              : 'lg:col-span-8 xl:col-span-9') + ' transition-all duration-300'
+          "
+        >
+          <div
+            class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border border-indigo-100/50 flex flex-col overflow-hidden transition-all duration-300"
+            [style.height]="
+              isFullscreen
+                ? '100vh'
+                : isMobileFullscreen
+                  ? '94vh'
+                  : 'calc(100vh - 7rem)'
+            "
+            [class.rounded-none]="isFullscreen || isMobileFullscreen"
+            [class.pt-5]="
+              isMobileFullscreen && !isFullscreen && selectedSession
+            "
+          >
+            <!-- Chat Header - Ẩn trên mobile vì đã có mobile-header -->
+            <div
+              *ngIf="selectedSession && !(isMobileFullscreen && !isFullscreen)"
+              class="px-6 py-4 border-b border-indigo-100/50 bg-gradient-to-r from-indigo-50/50 to-purple-50/50 flex-shrink-0"
+            >
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4 min-w-0">
+                  <div
+                    class="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold text-lg shadow-lg shadow-indigo-500/30"
+                  >
+                    {{ selectedSession.title.charAt(0).toUpperCase() }}
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="font-semibold text-gray-900 truncate">
+                      {{ selectedSession.title }}
+                    </h3>
+                    <div class="flex items-center gap-2 mt-1">
+                      <span class="text-xs text-indigo-500">{{
+                        formatDateTime(selectedSession.createdAt)
+                      }}</span>
+                      <span
+                        class="w-1 h-1 bg-indigo-300 rounded-full flex-shrink-0"
+                      ></span>
+                      <span
+                        [class]="
+                          'text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0 ' +
+                          getComplexityClass(selectedSession.complexityLevel)
+                        "
+                      >
+                        {{
+                          getComplexityLabel(selectedSession.complexityLevel)
+                        }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                  <button
+                    (click)="saveSession()"
+                    [disabled]="isLoading()"
+                    class="p-2.5 rounded-xl text-emerald-500 hover:text-emerald-600 hover:bg-emerald-100/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    title="Lưu phiên chat"
+                  >
+                    <lucide-icon name="save" class="w-4 h-4"></lucide-icon>
+                  </button>
+
+                  <button
+                    (click)="toggleFullscreen()"
+                    class="p-2.5 rounded-xl text-indigo-500 hover:text-indigo-600 hover:bg-indigo-100/50 transition-all"
+                    [title]="
+                      isFullscreen ? 'Thoát toàn màn hình' : 'Xem toàn màn hình'
+                    "
+                  >
+                    <lucide-icon
+                      [name]="isFullscreen ? 'minimize-2' : 'maximize-2'"
+                      class="w-4 h-4"
+                    ></lucide-icon>
+                  </button>
+
+                  <button
+                    *ngIf="!isFullscreen"
+                    (click)="toggleRenameMode(selectedSession, $event)"
+                    [disabled]="isLoading()"
+                    class="p-2.5 rounded-xl text-indigo-500 hover:text-indigo-600 hover:bg-indigo-100/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <lucide-icon name="edit-2" class="w-4 h-4"></lucide-icon>
+                  </button>
+                  <button
+                    *ngIf="!isFullscreen"
+                    (click)="deleteChatSession(selectedSession)"
+                    [disabled]="isLoading()"
+                    class="p-2.5 rounded-xl text-rose-500 hover:text-rose-600 hover:bg-rose-100/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <lucide-icon name="trash-2" class="w-4 h-4"></lucide-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- No Session Selected Header - Ẩn trên mobile nếu đã có selectedSession -->
+            <div
+              *ngIf="!selectedSession && !(isMobileFullscreen && !isFullscreen)"
+              class="px-6 py-4 border-b border-indigo-100/50 flex-shrink-0"
+            >
+              <h3 class="font-semibold text-gray-800">
+                Chọn hoặc tạo phiên chat mới
+              </h3>
+            </div>
+
+            <!-- Messages Area -->
+            <div
+              class="flex-1 overflow-y-auto min-h-0 p-6 space-y-5"
+              [class.pt-16]="
+                isMobileFullscreen && !isFullscreen && !selectedSession
+              "
+              #messagesContainer
+            >
+              <!-- No session selected state -->
+              <div
+                *ngIf="!selectedSession"
+                class="h-full flex items-center justify-center"
+              >
+                <div class="text-center max-w-sm">
+                  <div
+                    class="w-24 h-24 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-3xl flex items-center justify-center mx-auto mb-6 rotate-12"
+                  >
+                    <lucide-icon
+                      name="message-square"
+                      class="w-12 h-12 text-indigo-500"
+                    ></lucide-icon>
+                  </div>
+                  <h3 class="text-xl font-semibold text-gray-900 mb-3">
+                    Bắt đầu cuộc trò chuyện
+                  </h3>
+                  <p class="text-sm text-indigo-400 leading-relaxed">
+                    Chọn một phiên chat từ danh sách hoặc tạo mới để bắt đầu hỏi
+                    đáp về pháp luật
+                  </p>
+                </div>
+              </div>
+
+              <!-- Welcome message -->
+              <div
+                *ngIf="
+                  selectedSession &&
+                  messages.length === 0 &&
+                  !aiConsultingLoading
+                "
+                class="h-full flex items-center justify-center"
+              >
+                <div class="text-center max-w-lg">
+                  <div
+                    class="w-20 h-20 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-3xl flex items-center justify-center mx-auto mb-5"
+                  >
+                    <img
+                      src="/logo1.png"
+                      alt="AI"
+                      class="w-10 h-10 text-indigo-500"
+                    />
+                  </div>
+                  <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                    Xin chào! Tôi là trợ lý pháp lý AI
+                  </h3>
+                  <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                    Hãy hỏi bất kỳ vấn đề gì bạn đang gặp phải liên quan đến
+                    <span class="font-semibold text-indigo-600"
+                      >Bộ luật Lao động</span
+                    >
+                  </p>
+                </div>
+              </div>
+
+              <ng-container *ngIf="selectedSession && messages.length > 0">
+                <div
+                  *ngFor="let message of messages"
+                  class="message-item relative"
+                  [attr.data-message-id]="message.id"
+                  [class]="
+                    'flex gap-3 items-end ' +
+                    (message.sender === 'USER'
+                      ? 'justify-end'
+                      : 'justify-start')
+                  "
+                >
+                  <!-- AI Avatar -->
+                  <div
+                    *ngIf="message.sender === 'AI'"
+                    class="flex-shrink-0 order-1 self-end mb-0.5"
+                  >
+                    <div
+                      class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center shadow-md overflow-hidden"
+                    >
+                      <img
+                        src="/logo1.png"
+                        alt="AI"
+                        class="w-5 h-5 object-contain"
+                        onerror="
+                          this.style.display = 'none';
+                          this.nextElementSibling.style.display = 'flex';
+                        "
+                      />
+                      <lucide-icon
+                        #fallbackIcon
+                        name="bot"
+                        class="w-5 h-5 text-indigo-600 hidden"
+                      ></lucide-icon>
+                    </div>
+                  </div>
+
+                  <!-- Message Bubble -->
+                  <div class="max-w-[85%] min-w-0 order-2 relative">
+                    <div
+                      *ngIf="message.sender === 'USER'"
+                      class="rounded-2xl p-4 shadow-sm bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-br-none"
+                    >
+                      <div
+                        class="text-sm leading-relaxed"
+                        [innerHTML]="getFormattedMessageContent(message)"
+                      ></div>
+                    </div>
+
+                    <div
+                      *ngIf="
+                        message.sender === 'AI' &&
+                        hasOwnerDataWarning(message.id)
+                      "
+                      class="rounded-2xl p-4 shadow-sm bg-amber-50 border border-amber-200 text-gray-900 rounded-bl-none owner-data-warning-message"
+                    >
+                      <div
+                        class="text-sm leading-relaxed ai-message-content prose prose-sm max-w-none"
+                        [innerHTML]="getFormattedMessageContent(message)"
+                      ></div>
+                    </div>
+
+                    <div
+                      *ngIf="
+                        message.sender === 'AI' &&
+                        !hasOwnerDataWarning(message.id)
+                      "
+                      class="rounded-2xl p-4 shadow-sm bg-slate-100 text-gray-900 rounded-bl-none"
+                    >
+                      <div
+                        class="text-sm leading-relaxed ai-message-content prose prose-sm max-w-none"
+                        [innerHTML]="getFormattedMessageContent(message)"
+                      ></div>
+                    </div>
+
+                    <!-- Message Footer -->
+                    <div class="flex items-center gap-3 mt-1.5 px-2 flex-wrap">
+                      <span class="text-xs text-indigo-400">{{
+                        formatTime(message.createdAt)
+                      }}</span>
+
+                      <div
+                        *ngIf="
+                          message.sender === 'AI' && hasWarning(message.id)
+                        "
+                        class="flex items-center gap-1 bg-amber-100 px-2 py-0.5 rounded-full"
+                      >
+                        <lucide-icon
+                          name="alert-triangle"
+                          class="w-3 h-3 text-amber-600"
+                        ></lucide-icon>
+                        <span class="text-xs text-amber-700 font-medium"
+                          >Có cảnh báo rủi ro</span
+                        >
+                      </div>
+
+                      <div
+                        *ngIf="
+                          message.sender === 'AI' &&
+                          hasOwnerDataWarning(message.id)
+                        "
+                        class="flex items-center gap-1 bg-blue-100 px-2 py-0.5 rounded-full"
+                      >
+                        <lucide-icon
+                          name="info"
+                          class="w-3 h-3 text-blue-600"
+                        ></lucide-icon>
+                        <span class="text-xs text-blue-700 font-medium"
+                          >Dữ liệu từ nguồn bên ngoài</span
+                        >
+                      </div>
+
+                      <!-- AI Message Actions -->
+                      <div
+                        *ngIf="message.sender === 'AI'"
+                        class="flex items-center gap-1 ml-auto"
+                      >
+                        <button
+                          (click)="sendFeedback(message, true)"
+                          [disabled]="feedbackLoading || isLoading()"
+                          class="p-1.5 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:bg-white/50"
+                          [class.text-emerald-600]="
+                            getMessageFeedback(message.id) === true
+                          "
+                          [class.bg-emerald-50]="
+                            getMessageFeedback(message.id) === true
+                          "
+                          [class.text-indigo-400]="
+                            getMessageFeedback(message.id) !== true
+                          "
+                        >
+                          <lucide-icon
+                            name="thumbs-up"
+                            class="w-3.5 h-3.5"
+                          ></lucide-icon>
+                        </button>
+
+                        <button
+                          (click)="sendFeedback(message, false)"
+                          [disabled]="feedbackLoading || isLoading()"
+                          class="p-1.5 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:bg-white/50"
+                          [class.text-rose-600]="
+                            getMessageFeedback(message.id) === false
+                          "
+                          [class.bg-rose-50]="
+                            getMessageFeedback(message.id) === false
+                          "
+                          [class.text-indigo-400]="
+                            getMessageFeedback(message.id) !== false
+                          "
+                        >
+                          <lucide-icon
+                            name="thumbs-down"
+                            class="w-3.5 h-3.5"
+                          ></lucide-icon>
+                        </button>
+
+                        <button
+                          (click)="regenerateAnswer(message)"
+                          [disabled]="isLoading()"
+                          class="p-1.5 rounded-lg text-indigo-400 hover:text-indigo-600 hover:bg-white/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <lucide-icon
+                            name="refresh-cw"
+                            class="w-3.5 h-3.5"
+                            [class.animate-spin]="
+                              reGenerateLoading &&
+                              regeneratingMessageId === message.id
+                            "
+                          ></lucide-icon>
+                        </button>
+
+                        <button
+                          (click)="openExpertReviewModal(message)"
+                          [disabled]="isLoading()"
+                          class="p-1.5 rounded-lg text-amber-500 hover:text-amber-600 hover:bg-white/50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                          title="Gửi cho chuyên gia đánh giá"
+                        >
+                          <lucide-icon
+                            name="users"
+                            class="w-3.5 h-3.5"
+                          ></lucide-icon>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- User Avatar -->
+                  <div
+                    *ngIf="message.sender === 'USER'"
+                    class="flex-shrink-0 order-3 self-end mb-0.5"
+                  >
+                    <div
+                      class="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center shadow-md overflow-hidden"
+                    >
+                      <img
+                        *ngIf="userAvatar"
+                        [src]="userAvatar"
+                        alt="User"
+                        class="w-full h-full object-cover"
+                        onerror="
+                          this.style.display = 'none';
+                          this.nextElementSibling.style.display = 'flex';
+                        "
+                      />
+                      <div
+                        *ngIf="!userAvatar"
+                        class="w-full h-full flex items-center justify-center"
+                      >
+                        <lucide-icon
+                          name="user"
+                          class="w-5 h-5 text-white"
+                        ></lucide-icon>
+                      </div>
+                      <lucide-icon
+                        #fallbackAvatar
+                        name="user"
+                        class="w-5 h-5 text-white hidden"
+                      ></lucide-icon>
+                    </div>
+                  </div>
+                </div>
+              </ng-container>
+
+              <!-- Loading indicator for AI Consulting -->
+              <div
+                *ngIf="aiConsultingLoading"
+                class="flex gap-3 items-end justify-start"
+              >
+                <div class="flex-shrink-0">
+                  <div
+                    class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center shadow-md overflow-hidden"
+                  >
+                    <img
+                      src="/logo1.png"
+                      alt="AI"
+                      class="w-5 h-5 object-contain"
+                      onerror="
+                        this.style.display = 'none';
+                        this.nextElementSibling.style.display = 'flex';
+                      "
+                    />
+                    <lucide-icon
+                      #fallbackIcon
+                      name="bot"
+                      class="w-5 h-5 text-white hidden"
+                    ></lucide-icon>
+                  </div>
+                </div>
+                <div class="max-w-[75%] min-w-0">
+                  <div
+                    class="bg-slate-100 rounded-2xl rounded-bl-none p-4 shadow-sm"
+                  >
+                    <div class="flex items-center gap-1.5 py-1">
+                      <div
+                        class="w-2 h-2 bg-indigo-400 rounded-full animate-bounce"
+                        style="animation-delay: 0ms"
+                      ></div>
+                      <div
+                        class="w-2 h-2 bg-indigo-400 rounded-full animate-bounce"
+                        style="animation-delay: 150ms"
+                      ></div>
+                      <div
+                        class="w-2 h-2 bg-indigo-400 rounded-full animate-bounce"
+                        style="animation-delay: 300ms"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Input Area -->
+            <div
+              class="p-4 border-t border-indigo-100/70 bg-gradient-to-r from-indigo-50/50 to-purple-50/50 flex-shrink-0"
+            >
+              <!-- Warning -->
+              <div
+                class="mb-3 px-3 py-2 bg-amber-50/95 backdrop-blur-sm rounded-lg border-l-3 border-amber-500 text-xs flex items-center gap-2 shadow-sm"
+              >
+                <lucide-icon
+                  name="alert-triangle"
+                  class="w-4 h-4 text-amber-600 flex-shrink-0"
+                ></lucide-icon>
+                <span class="text-amber-800">
+                  <span class="font-medium"
+                    >Hiện tại hệ thống chỉ cung cấp câu trả lời liên quan đến Bộ
+                    Luật Lao động và mang tính tham khảo, không thay thế tư vấn
+                    pháp lý chuyên sâu từ luật sư.
+                  </span>
+                </span>
+              </div>
+              <div *ngIf="selectedSession" class="relative">
+                <div class="mb-2 flex items-center gap-2">
+                  <label
+                    class="text-[11px] font-semibold text-indigo-500 whitespace-nowrap"
+                  >
+                    Gợi ý theo danh mục:
+                  </label>
+                  <app-custom-dropdown
+                    [items]="suggestedCategoryDropdownItems"
+                    [selected]="selectedSuggestedCategoryLabel"
+                    [placeholder]="'Tất cả danh mục'"
+                    [searchable]="false"
+                    [direction]="'up'"
+                    [widthClass]="'min-w-[220px]'"
+                    (selectedChange)="onCategorySuggestedQuestionChange($event)"
+                  ></app-custom-dropdown>
+                </div>
+
+                <div class="flex items-end gap-2">
+                  <div
+                    class="flex-1 relative bg-white/95 backdrop-blur-sm rounded-xl border border-indigo-200/60 focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-200 transition-all shadow-sm"
+                  >
+                    <textarea
+                      #messageInput
+                      [(ngModel)]="currentQuestion"
+                      (ngModelChange)="onQuestionInputChange($event)"
+                      (focus)="onQuestionInputFocus()"
+                      (blur)="onQuestionInputBlur()"
+                      (keydown.enter)="handleEnter($event)"
+                      [disabled]="isLoading()"
+                      placeholder="Hỏi về Luật Lao động... (Enter để gửi)"
+                      rows="1"
+                      class="w-full px-3 py-2.5 pr-20 bg-transparent rounded-xl resize-none focus:outline-none text-sm text-gray-700 placeholder-gray-400 disabled:bg-gray-50/50 disabled:cursor-not-allowed max-h-24"
+                      style="min-height: 42px"
+                      (input)="autoResize($event)"
+                    ></textarea>
+
+                    <div
+                      class="absolute right-1.5 bottom-1.5 flex items-center gap-1"
+                    >
+                      <button
+                        *ngIf="currentQuestion"
+                        (click)="currentQuestion = ''"
+                        class="w-7 h-7 bg-gray-100 text-gray-500 rounded-lg hover:bg-gray-200 transition-all flex items-center justify-center"
+                        title="Xóa"
+                      >
+                        <lucide-icon name="x" class="w-3.5 h-3.5"></lucide-icon>
+                      </button>
+
+                      <button
+                        (click)="sendMessage($event)"
+                        [disabled]="!currentQuestion.trim() || isLoading()"
+                        class="w-7 h-7 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center"
+                      >
+                        <lucide-icon
+                          name="send"
+                          class="w-3.5 h-3.5"
+                        ></lucide-icon>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Suggested questions -->
+                <div
+                  *ngIf="showSuggestedQuestions"
+                  class="mt-2 bg-white/95 border border-indigo-100 rounded-xl shadow-lg overflow-hidden"
+                >
+                  <div
+                    class="px-3 py-2 text-[11px] font-semibold tracking-wide uppercase text-indigo-500 bg-indigo-50/60 border-b border-indigo-100"
+                  >
+                    Gợi ý câu hỏi
+                  </div>
+
+                  <div *ngIf="suggestedQuestionsLoading" class="px-3 py-3">
+                    <div
+                      class="flex items-center gap-2 text-xs text-indigo-500"
+                    >
+                      <span
+                        class="w-3 h-3 rounded-full border-2 border-indigo-300 border-t-indigo-600 animate-spin"
+                      ></span>
+                      Đang tìm câu hỏi phù hợp...
+                    </div>
+                  </div>
+
+                  <div
+                    *ngIf="!suggestedQuestionsLoading"
+                    class="max-h-52 overflow-y-auto"
+                  >
+                    <button
+                      type="button"
+                      *ngFor="let q of suggestedQuestions"
+                      (mousedown)="applySuggestedQuestion(q.question, $event)"
+                      class="w-full px-3 py-2.5 text-left text-sm text-gray-700 hover:bg-indigo-50/70 transition-colors border-b border-indigo-50 last:border-b-0"
+                    >
+                      {{ q.question }}
+                    </button>
+
+                    <div
+                      *ngIf="suggestedQuestions.length === 0"
+                      class="px-3 py-3 text-xs text-gray-500"
+                    >
+                      Không có câu hỏi gợi ý phù hợp.
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="mt-1.5 flex items-center gap-3 text-[10px] text-indigo-400 px-1"
+                >
+                  <span class="flex items-center gap-1">
+                    <span class="w-1 h-1 bg-indigo-400 rounded-full"></span>
+                    Enter: gửi
+                  </span>
+                  <span class="flex items-center gap-1">
+                    <span class="w-1 h-1 bg-indigo-400 rounded-full"></span>
+                    Shift+Enter: xuống dòng
+                  </span>
+                  <button
+                    type="button"
+                    #usageGuideBtn
+                    (click)="openUsageGuideModal()"
+                    [class.idle-highlight]="showIdleHighlight"
+                    class="ml-auto usage-guide-btn flex items-center gap-1 text-[11px] text-amber-600 hover:text-amber-700 font-medium transition-colors"
+                  >
+                    <lucide-icon name="info" class="w-3 h-3"></lucide-icon>
+                    Hướng dẫn sử dụng
+                  </button>
+                </div>
+              </div>
+
+              <!-- <div
+                *ngIf="!selectedSession"
+                class="py-3 px-4 bg-white/90 backdrop-blur-sm rounded-xl border border-indigo-200/50 text-center"
+              >
+                <div
+                  class="flex items-center justify-center gap-2 text-sm text-indigo-400"
+                >
+                  <lucide-icon
+                    name="message-circle-dashed"
+                    class="w-4 h-4"
+                  ></lucide-icon>
+                  <span>Chọn phiên chat để bắt đầu</span>
+                </div>
+              </div> -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer - ẩn khi fullscreen -->
+  <app-footer *ngIf="!isFullscreen && !isMobileFullscreen"></app-footer>
+</div>
+
+<!-- Usage Guide Modal -->
+<div
+  *ngIf="showUsageGuideModal"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4"
+>
+  <div
+    class="absolute inset-0 bg-black/60 backdrop-blur-sm"
+    (click)="closeUsageGuideModal()"
+  ></div>
+  <div
+    class="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden animate-modal"
+  >
+    <div class="p-6 max-h-[80vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <h3 class="text-xl font-semibold text-gray-900">
+          Hướng dẫn sử dụng ALAS
+        </h3>
+        <button
+          type="button"
+          (click)="closeUsageGuideModal()"
+          class="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          aria-label="Đóng hướng dẫn"
+        >
+          <lucide-icon name="x" class="w-5 h-5 text-gray-500"></lucide-icon>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-sm text-gray-700 leading-6">
+        <p>
+          1. Việc đặt câu hỏi một cách chính xác và ngữ cảnh đầy đủ (về mặt ngữ
+          nghĩa và chính tả) sẽ giúp bạn nhận câu trả lời tốt hơn.
+        </p>
+        <p>
+          2. Bạn cần có một phiên chat để bắt đầu cuộc trò chuyện (hãy tạo mới ở
+          góc trên bên trái nếu chưa có).
+        </p>
+        <p>
+          3. Các câu hỏi AI trả lời chỉ mang tính tham khảo, không thay thế vai
+          trò của các chuyên gia.
+        </p>
+        <p>
+          4. Việc đặt câu hỏi có thể mất một thời gian, mong các bạn thông cảm.
+        </p>
+
+        <div
+          class="rounded-xl bg-indigo-50/70 border border-indigo-100 px-4 py-3"
+        >
+          <p class="font-semibold text-indigo-700 mb-2">Các nút chức năng:</p>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <lucide-icon
+                name="thumbs-up"
+                class="w-4 h-4 text-indigo-600"
+              ></lucide-icon>
+              <lucide-icon
+                name="thumbs-down"
+                class="w-4 h-4 text-indigo-600"
+              ></lucide-icon>
+              <span>Các nút like/dislike để đánh giá câu trả lời của AI.</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <lucide-icon
+                name="refresh-cw"
+                class="w-4 h-4 text-indigo-600"
+              ></lucide-icon>
+              <span>Để AI tạo lại câu trả lời nếu bạn chưa hài lòng.</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <lucide-icon
+                name="users"
+                class="w-4 h-4 text-indigo-600"
+              ></lucide-icon>
+              <span
+                >Bạn có thể gửi câu trả lời của AI cho chuyên gia đánh giá tính
+                đúng đắn. Khi chuyên gia kiểm tra xong, bạn sẽ nhận được thông
+                báo và có thể xem lại phần trò chuyện để nhận cập nhật của
+                chuyên gia.</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <p>
+          5. Việc sử dụng các câu hỏi đề xuất của hệ thống sẽ giúp bạn nhận câu hỏi nhanh và chính xác hơn.
+        </p>
+        <p class="font-medium text-gray-900">Trân trọng.</p>
+      </div>
+
+      <div class="mt-6 flex justify-end">
+        <button
+          type="button"
+          (click)="closeUsageGuideModal()"
+          class="px-4 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl hover:from-indigo-700 hover:to-purple-700 transition-all"
+        >
+          Đã hiểu
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div
+  *ngIf="showDeleteModal"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4"
+>
+  <div
+    class="absolute inset-0 bg-black/60 backdrop-blur-sm"
+    (click)="closeDeleteModal()"
+  ></div>
+  <div
+    class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-modal"
+  >
+    <div class="p-6">
+      <div
+        class="flex items-center justify-center w-16 h-16 bg-rose-100 rounded-2xl mx-auto mb-4 rotate-12"
+      >
+        <lucide-icon name="trash-2" class="w-8 h-8 text-rose-600"></lucide-icon>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-900 text-center mb-2">
+        Xác nhận xoá phiên chat
+      </h3>
+      <p class="text-sm text-gray-500 text-center mb-6">
+        Bạn có chắc chắn muốn xoá phiên chat
+        <span class="font-semibold text-gray-900 block mt-1"
+          >"{{ sessionToDelete?.title }}"</span
+        >
+        không? Hành động này không thể hoàn tác.
+      </p>
+      <div class="flex items-center gap-3">
+        <button
+          (click)="closeDeleteModal()"
+          [disabled]="deleteLoading"
+          class="flex-1 px-4 py-3 text-sm font-medium text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50"
+        >
+          Huỷ bỏ
+        </button>
+        <button
+          (click)="confirmDelete()"
+          [disabled]="deleteLoading"
+          class="flex-1 px-4 py-3 text-sm font-medium text-white bg-gradient-to-r from-rose-600 to-rose-700 rounded-xl hover:from-rose-700 hover:to-rose-800 disabled:opacity-50 transition-all shadow-lg shadow-rose-600/25"
+        >
+          <span *ngIf="!deleteLoading">Xoá</span>
+          <span
+            *ngIf="deleteLoading"
+            class="flex items-center justify-center gap-2"
+          >
+            <svg class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              ></circle>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+              ></path>
+            </svg>
+            Đang xoá...
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Feedback Modal -->
+<div
+  *ngIf="showFeedbackModal"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4"
+>
+  <div
+    class="absolute inset-0 bg-black/60 backdrop-blur-sm"
+    (click)="closeFeedbackModal()"
+  ></div>
+  <div
+    class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-modal"
+  >
+    <div class="p-6">
+      <div
+        class="flex items-center justify-center w-16 h-16 bg-amber-100 rounded-2xl mx-auto mb-4 rotate-12"
+      >
+        <lucide-icon
+          name="message-square"
+          class="w-8 h-8 text-amber-600"
+        ></lucide-icon>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-900 text-center mb-2">
+        Đánh giá câu trả lời
+      </h3>
+      <p class="text-sm text-gray-500 text-center mb-5">
+        Bạn có muốn để lại nhận xét không?
+      </p>
+      <div class="mb-5">
+        <textarea
+          [(ngModel)]="feedbackComment"
+          rows="4"
+          placeholder="Nhập nhận xét của bạn..."
+          class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all"
+        ></textarea>
+      </div>
+      <div class="flex items-center gap-3">
+        <button
+          (click)="closeFeedbackModal()"
+          [disabled]="feedbackLoading"
+          class="flex-1 px-4 py-3 text-sm font-medium text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50"
+        >
+          Bỏ qua
+        </button>
+        <button
+          (click)="submitFeedback()"
+          [disabled]="feedbackLoading"
+          class="flex-1 px-4 py-3 text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 transition-all shadow-lg shadow-indigo-600/25"
+        >
+          <span *ngIf="!feedbackLoading">Gửi đánh giá</span>
+          <span
+            *ngIf="feedbackLoading"
+            class="flex items-center justify-center gap-2"
+          >
+            <svg class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              ></circle>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+              ></path>
+            </svg>
+            Đang gửi...
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Expert Review Modal -->
+<div
+  *ngIf="showExpertReviewModal"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4"
+>
+  <div
+    class="absolute inset-0 bg-black/60 backdrop-blur-sm"
+    (click)="closeExpertReviewModal()"
+  ></div>
+  <div
+    class="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden animate-modal"
+  >
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-semibold text-gray-900">
+          Gửi cho chuyên gia đánh giá
+        </h3>
+        <button
+          (click)="closeExpertReviewModal()"
+          class="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+        >
+          <lucide-icon name="x" class="w-5 h-5 text-gray-500"></lucide-icon>
+        </button>
+      </div>
+
+      <!-- Step 1: Choose mode -->
+      <div *ngIf="!expertReviewMode" class="space-y-4">
+        <p class="text-sm text-gray-600 mb-4">
+          Chọn cách thức gửi câu hỏi này cho chuyên gia đánh giá:
+        </p>
+
+        <button
+          (click)="selectRandomExpert()"
+          [disabled]="expertReviewLoading"
+          class="w-full p-4 text-left border-2 border-indigo-200 hover:border-indigo-500 rounded-xl transition-all group disabled:opacity-50"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="p-2 bg-indigo-100 rounded-lg group-hover:bg-indigo-500 group-hover:text-white transition-colors"
+            >
+              <lucide-icon
+                name="shuffle"
+                class="w-5 h-5 text-indigo-600 group-hover:text-white"
+              ></lucide-icon>
+            </div>
+            <div>
+              <h4 class="font-semibold text-gray-900">Chọn ngẫu nhiên</h4>
+              <p class="text-sm text-gray-500">
+                Hệ thống sẽ tự động chọn chuyên gia phù hợp nhất
+              </p>
+            </div>
+          </div>
+        </button>
+
+        <button
+          (click)="showExpertList()"
+          [disabled]="expertReviewLoading"
+          class="w-full p-4 text-left border-2 border-indigo-200 hover:border-indigo-500 rounded-xl transition-all group disabled:opacity-50"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="p-2 bg-indigo-100 rounded-lg group-hover:bg-indigo-500 group-hover:text-white transition-colors"
+            >
+              <lucide-icon
+                name="users"
+                class="w-5 h-5 text-indigo-600 group-hover:text-white"
+              ></lucide-icon>
+            </div>
+            <div>
+              <h4 class="font-semibold text-gray-900">Chọn từ danh sách</h4>
+              <p class="text-sm text-gray-500">
+                Xem và chọn chuyên gia từ danh sách
+              </p>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Step 2a: Random expert selected -->
+      <div
+        *ngIf="expertReviewMode === 'random' && selectedExpert"
+        class="space-y-4"
+      >
+        <div class="bg-green-50 border border-green-200 rounded-xl p-4 mb-4">
+          <div class="flex items-center gap-3">
+            <lucide-icon
+              name="check"
+              class="w-5 h-5 text-green-600"
+            ></lucide-icon>
+            <p class="text-sm text-green-800">
+              Đã chọn ngẫu nhiên chuyên gia phù hợp
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-gray-50 rounded-xl p-4">
+          <div class="flex items-center gap-4">
+            <div
+              class="w-16 h-16 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-2xl font-semibold overflow-hidden flex-shrink-0"
+            >
+              <img
+                *ngIf="selectedExpert.avatar"
+                [src]="selectedExpert.avatar"
+                [alt]="selectedExpert.fullName"
+                class="w-full h-full object-cover"
+                onerror="
+                  this.style.display = 'none';
+                  this.nextElementSibling.style.display = 'flex';
+                "
+              />
+              <div
+                *ngIf="!selectedExpert.avatar"
+                class="w-full h-full flex items-center justify-center"
+              >
+                {{ selectedExpert.fullName.charAt(0).toUpperCase() }}
+              </div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h4 class="font-semibold text-gray-900 truncate">
+                {{ selectedExpert.fullName }}
+              </h4>
+              <div class="flex items-center gap-2 mt-1 text-sm text-gray-600">
+                <lucide-icon
+                  name="mail"
+                  class="w-4 h-4 flex-shrink-0"
+                ></lucide-icon>
+                <span class="truncate">{{ selectedExpert.email }}</span>
+              </div>
+              <div class="flex items-center gap-2 mt-1 text-sm text-gray-600">
+                <lucide-icon
+                  name="award"
+                  class="w-4 h-4 flex-shrink-0"
+                ></lucide-icon>
+                <span>Chuyên gia pháp lý</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 mt-6">
+          <button
+            (click)="closeExpertReviewModal()"
+            [disabled]="expertReviewLoading"
+            class="flex-1 px-4 py-3 text-sm font-medium text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50"
+          >
+            Huỷ bỏ
+          </button>
+          <button
+            (click)="confirmSendToExpert()"
+            [disabled]="expertReviewLoading"
+            class="flex-1 px-4 py-3 text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 transition-all shadow-lg shadow-indigo-600/25"
+          >
+            <span *ngIf="!expertReviewLoading">Gửi cho chuyên gia</span>
+            <span
+              *ngIf="expertReviewLoading"
+              class="flex items-center justify-center gap-2"
+            >
+              <svg class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                ></path>
+              </svg>
+              Đang gửi...
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2b: Select from list -->
+      <div *ngIf="expertReviewMode === 'select'" class="space-y-4">
+        <div class="relative mb-4">
+          <lucide-icon
+            name="search"
+            class="w-4 h-4 text-indigo-400 absolute left-3 top-1/2 -translate-y-1/2"
+          ></lucide-icon>
+          <input
+            type="text"
+            [(ngModel)]="expertSearchTerm"
+            placeholder="Tìm kiếm chuyên gia..."
+            class="w-full pl-12 pr-4 py-3 bg-white/70 border border-indigo-200/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all"
+          />
+        </div>
+
+        <div *ngIf="expertsLoading" class="text-center py-8">
+          <div
+            class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-indigo-200 border-t-indigo-600"
+          ></div>
+          <p class="text-sm text-indigo-400 mt-2">
+            Đang tải danh sách chuyên gia...
+          </p>
+        </div>
+
+        <div *ngIf="!expertsLoading" class="max-h-96 overflow-y-auto space-y-2">
+          <div
+            *ngFor="let expert of filteredExperts"
+            (click)="selectExpert(expert)"
+            [class]="
+              'p-3 border-2 rounded-xl cursor-pointer transition-all ' +
+              (selectedExpert?.id === expert.id
+                ? 'border-indigo-500 bg-indigo-50'
+                : 'border-gray-200 hover:border-indigo-300 hover:bg-indigo-50/50')
+            "
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="w-12 h-12 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold overflow-hidden flex-shrink-0"
+              >
+                <img
+                  *ngIf="expert.avatar"
+                  [src]="expert.avatar"
+                  [alt]="expert.fullName"
+                  class="w-full h-full object-cover"
+                  onerror="
+                    this.style.display = 'none';
+                    this.nextElementSibling.style.display = 'flex';
+                  "
+                />
+                <div
+                  *ngIf="!expert.avatar"
+                  class="w-full h-full flex items-center justify-center"
+                >
+                  {{ expert.fullName.charAt(0).toUpperCase() }}
+                </div>
+              </div>
+              <div class="flex-1 min-w-0">
+                <h4 class="font-semibold text-gray-900 truncate">
+                  {{ expert.fullName }}
+                </h4>
+                <div class="flex items-center gap-2 mt-1 text-xs text-gray-600">
+                  <lucide-icon
+                    name="mail"
+                    class="w-3 h-3 flex-shrink-0"
+                  ></lucide-icon>
+                  <span class="truncate">{{ expert.email }}</span>
+                </div>
+              </div>
+              <div
+                *ngIf="selectedExpert?.id === expert.id"
+                class="flex-shrink-0"
+              >
+                <lucide-icon
+                  name="check"
+                  class="w-5 h-5 text-indigo-600"
+                ></lucide-icon>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="filteredExperts.length === 0" class="text-center py-8">
+            <p class="text-sm text-gray-500">
+              Không tìm thấy chuyên gia phù hợp
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 mt-6">
+          <button
+            (click)="goBackToModeSelection()"
+            [disabled]="expertReviewLoading"
+            class="flex-1 px-4 py-3 text-sm font-medium text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200 transition-all disabled:opacity-50"
+          >
+            Quay lại
+          </button>
+          <button
+            (click)="confirmSendToExpert()"
+            [disabled]="!selectedExpert || expertReviewLoading"
+            class="flex-1 px-4 py-3 text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 transition-all shadow-lg shadow-indigo-600/25"
+          >
+            <span *ngIf="!expertReviewLoading">Gửi cho chuyên gia</span>
+            <span
+              *ngIf="expertReviewLoading"
+              class="flex items-center justify-center gap-2"
+            >
+              <svg class="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24">
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                ></path>
+              </svg>
+              Đang gửi...
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Similar Cases Modal -->
+<div
+  *ngIf="showSimilarCasesModal && similarCasesModalData"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4"
+>
+  <div
+    class="absolute inset-0 bg-black/60 backdrop-blur-sm"
+    (click)="closeSimilarCasesModal()"
+  ></div>
+  <div
+    class="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] overflow-hidden animate-modal flex flex-col"
+  >
+    <!-- Modal Header -->
+    <div
+      class="sticky top-0 p-6 border-b border-indigo-100/50 bg-gradient-to-r from-indigo-50/50 to-purple-50/50 flex items-center justify-between flex-shrink-0"
+    >
+      <div class="flex-1">
+        <h3 class="text-xl font-semibold text-gray-900 text-justify">
+          {{ similarCasesModalData.title }}
+        </h3>
+      </div>
+      <button
+        (click)="closeSimilarCasesModal()"
+        class="p-2 hover:bg-gray-200 hover:bg-opacity-50 rounded-lg transition-all duration-200 flex-shrink-0 ml-4"
+      >
+        <lucide-icon name="x" class="w-5 h-5 text-gray-600"></lucide-icon>
+      </button>
+    </div>
+
+    <!-- Modal Content - Scrollable -->
+    <div
+      class="overflow-y-auto flex-1 p-8 text-justify"
+      [innerHTML]="sanitizeHtml(similarCasesModalData.htmlContent)"
+    ></div>
+
+    <!-- Footer với button Xem đầy đủ -->
+    <div
+      class="flex-shrink-0 px-8 py-4 border-t border-indigo-100/50 bg-gradient-to-r from-indigo-50/30 to-purple-50/30 flex items-center justify-between"
+    >
+      <span class="text-xs text-gray-400">
+        {{ currentSimilarCase?.type === "PRECEDENT" ? "Án lệ" : "Tình huống" }}
+        · {{ currentSimilarCase?.reference }}
+      </span>
+      <button
+        (click)="navigateToSimilarCase(currentSimilarCase!)"
+        class="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-sm font-medium rounded-xl hover:from-indigo-700 hover:to-purple-700 transition-all shadow-md shadow-indigo-500/20 hover:-translate-y-0.5"
+      >
+        <lucide-icon name="external-link" class="w-4 h-4"></lucide-icon>
+        Xem đầy đủ
+      </button>
+    </div>
+  </div>
+</div>

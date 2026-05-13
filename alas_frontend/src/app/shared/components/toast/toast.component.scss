@@ -1,0 +1,142 @@
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 400px;
+
+    @media (max-width: 600px) {
+        max-width: 90vw;
+        left: 20px;
+        right: 20px;
+    }
+}
+
+.toast-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    background-color: #ffffff;
+    animation: slideInOut 0.3s ease-in-out;
+    min-height: 56px;
+    border-left: 4px solid #999;
+}
+
+/* Success Toast */
+.toast-success {
+    border-left-color: #4caf50;
+    background-color: #f1f8f6;
+
+    .toast-icon {
+        color: #4caf50;
+    }
+
+    .toast-message {
+        color: #2e7d32;
+    }
+}
+
+/* Error Toast */
+.toast-error {
+    border-left-color: #f44336;
+    background-color: #fef5f5;
+
+    .toast-icon {
+        color: #f44336;
+    }
+
+    .toast-message {
+        color: #c62828;
+    }
+}
+
+/* Info Toast */
+.toast-info {
+    border-left-color: #2196f3;
+    background-color: #f0f8ff;
+
+    .toast-icon {
+        color: #2196f3;
+    }
+
+    .toast-message {
+        color: #1565c0;
+    }
+}
+
+/* Warning Toast */
+.toast-warning {
+    border-left-color: #ff9800;
+    background-color: #fffaf0;
+
+    .toast-icon {
+        color: #ff9800;
+    }
+
+    .toast-message {
+        color: #e65100;
+    }
+}
+
+.toast-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.toast-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.toast-message {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.toast-close {
+    margin-left: 12px;
+    min-width: 32px;
+    width: 32px;
+    height: 32px;
+
+    display: flex; // 👈 ADD
+    align-items: center; // 👈 ADD
+    justify-content: center; // 👈 ADD
+
+    padding: 0; // 👈 ADD để tránh Material padding lệch
+
+    mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        line-height: 18px; // 👈 ADD cho icon đứng giữa
+    }
+}
+
+@keyframes slideInOut {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}

@@ -1,0 +1,40 @@
+<div class="toast-container">
+  @for (toast of toasts$ | async; track toast.id) {
+    <div
+      class="toast-item"
+      [class.toast-success]="toast.type === 'success'"
+      [class.toast-error]="toast.type === 'error'"
+      [class.toast-info]="toast.type === 'info'"
+      [class.toast-warning]="toast.type === 'warning'"
+      [@slideInOut]
+    >
+      <div class="toast-content">
+        <mat-icon class="toast-icon">
+          @switch (toast.type) {
+            @case ('success') {
+              check_circle
+            }
+            @case ('error') {
+              error
+            }
+            @case ('info') {
+              info
+            }
+            @case ('warning') {
+              warning
+            }
+          }
+        </mat-icon>
+        <p class="toast-message">{{ toast.message }}</p>
+      </div>
+      <button
+        mat-icon-button
+        class="toast-close align-items-center justify-center"
+        (click)="closeToast(toast.id)"
+        aria-label="Close toast"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  }
+</div>

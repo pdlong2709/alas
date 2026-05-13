@@ -1,0 +1,447 @@
+<div class="doc-editor-page min-h-screen bg-gradient-to-b from-slate-50 via-white to-cyan-50/40">
+	<main class="pb-8 mb-8">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+			<div
+				class="bg-gradient-to-r from-teal-600 via-cyan-600 to-sky-600 rounded-3xl shadow-2xl overflow-hidden relative mb-6">
+				<div class="absolute inset-0 opacity-10">
+					<div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+					<div class="absolute -bottom-24 -left-24 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+				</div>
+
+				<div class="relative p-6 md:p-8">
+					<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+						<div>
+							<h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white">Tạo Văn Bản Pháp Luật</h1>
+							<p class="text-sm text-cyan-50 mt-1.5">Đưa file .docx hoặc .pdf, xem cấu trúc phân tích, xác nhận và chỉnh sửa
+								trước khi tạo mới.
+							</p>
+						</div>
+						<button type="button" (click)="goBack()" [disabled]="isButtonsDisabled"
+							class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-white rounded-xl hover:bg-slate-100 transition-colors cursor-pointer">
+							<lucide-icon name="arrow-left" class="w-4 h-4"></lucide-icon>
+							Quay lại
+						</button>
+					</div>
+
+					<div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-3">
+						<div class="bg-white/15 rounded-xl px-4 py-3 border border-white/20">
+							<p class="text-xs uppercase tracking-wide text-cyan-100">Bước 1</p>
+							<p class="text-sm font-semibold text-white mt-1">Chọn file File .docx hoặc .pdf</p>
+						</div>
+						<div class="bg-white/15 rounded-xl px-4 py-3 border border-white/20">
+							<p class="text-xs uppercase tracking-wide text-cyan-100">Bước 2</p>
+							<p class="text-sm font-semibold text-white mt-1">Nhận Cấu Trúc Văn Bản Pháp Luật</p>
+						</div>
+						<div class="bg-white/15 rounded-xl px-4 py-3 border border-white/20">
+							<p class="text-xs uppercase tracking-wide text-cyan-100">Bước 3</p>
+							<p class="text-sm font-semibold text-white mt-1">Xác Nhận Và Chỉnh Sửa</p>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+				<section class="xl:col-span-8 space-y-6">
+					<div class="section-card bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+						<div class="flex items-start justify-between gap-4 mb-4">
+							<div>
+								<h2 class="text-lg font-semibold text-slate-900">1. Chọn Văn Bản Gốc</h2>
+							</div>
+						</div>
+
+						<label
+							class="block rounded-2xl border-2 border-dashed border-cyan-300 bg-cyan-50/50 p-6 hover:bg-cyan-50 transition-colors cursor-pointer">
+							<input #fileInput type="file" accept=".docx,.pdf" class="hidden" (change)="onFilePicked($event)" />
+							<div class="text-center">
+								<p class="text-sm font-semibold text-cyan-800">Chọn tài liệu định dạng .docx hoặc .pdf</p>
+								<p class="text-xs text-cyan-600 mt-1">Ví dụ: van-ban-phap-luat.docx hoặc van-ban-phap-luat.pdf</p>
+							</div>
+						</label>
+
+						<div class="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-3 text-sm text-slate-600">
+							Tệp đã chọn: <span class="font-medium text-slate-800">{{ fileName }}</span>
+						</div>
+					</div>
+
+					<div class="section-card bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+						<h2 class="text-lg font-semibold text-slate-900 mb-4">2. Thông Tin Văn Bản (Sau Khi Phân Tích)
+						</h2>
+						<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+							<div>
+								<label class="block text-sm font-semibold text-slate-800 mb-1.5">Mã Văn Bản</label>
+								<input type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"
+									[(ngModel)]="metadata.documentCode" (blur)="syncMetadata()" />
+								<p *ngIf="metadataFieldErrors.documentCode" class="text-xs text-rose-500 mt-1">{{ metadataFieldErrors.documentCode }}</p>
+							</div>
+
+							<div>
+								<label class="block text-sm font-semibold text-slate-800 mb-1.5">Loại Văn Bản</label>
+								<!-- <select class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"
+									[(ngModel)]="metadata.documentType" (change)="syncMetadata()">
+									<option *ngFor="let type of documentTypes" [ngValue]="type.value">{{ type.label }}
+									</option>
+								</select> -->
+								<app-custom-dropdown [items]="documentTypes" [selected]="selectedDocumentTypeLabel"
+                                    [widthClass]="'w-full'" [placeholder]="defaultDocumentTypeLabel"
+                                    (selectedChange)="onDocumentTypeChange($event)"></app-custom-dropdown>
+								<p *ngIf="metadataFieldErrors.documentType" class="text-xs text-rose-500 mt-1">{{ metadataFieldErrors.documentType }}</p>
+							</div>
+
+							<div class="md:col-span-2">
+								<label class="block text-sm font-semibold text-slate-800 mb-1.5">Tiêu Đề</label>
+								<input type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"
+									[(ngModel)]="metadata.title" (blur)="syncMetadata()" />
+								<p *ngIf="metadataFieldErrors.title" class="text-xs text-rose-500 mt-1">{{ metadataFieldErrors.title }}</p>
+							</div>
+
+							<div>
+								<label class="block text-sm font-semibold text-slate-800 mb-1.5">Cơ Quan Ban
+									Hành</label>
+								<input type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"
+									[(ngModel)]="metadata.issuingBody" (blur)="syncMetadata()" />
+								<p *ngIf="metadataFieldErrors.issuingBody" class="text-xs text-rose-500 mt-1">{{ metadataFieldErrors.issuingBody }}</p>
+							</div>
+
+							<div>
+								<label class="block text-sm font-semibold text-slate-800 mb-1.5">Số Công Báo</label>
+								<input type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"
+									[(ngModel)]="metadata.gazetteNumber" (blur)="syncMetadata()" />
+							</div>
+
+							<div>
+								<label class="block text-sm font-semibold text-slate-800 mb-1.5">Ngày Ban Hành</label>
+								<input type="date" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"
+									[(ngModel)]="metadata.issueDate" (change)="syncMetadata()" />
+								<p *ngIf="metadataFieldErrors.issueDate" class="text-xs text-rose-500 mt-1">{{ metadataFieldErrors.issueDate }}</p>
+							</div>
+
+							<div>
+								<label class="block text-sm font-semibold text-slate-800 mb-1.5">Ngày Hiệu Lực</label>
+								<input type="date" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"
+									[(ngModel)]="metadata.effectiveDate" (change)="syncMetadata()" />
+								<p *ngIf="metadataFieldErrors.effectiveDate" class="text-xs text-rose-500 mt-1">{{ metadataFieldErrors.effectiveDate }}</p>
+							</div>
+
+							<div>
+								<label class="block text-sm font-semibold text-slate-800 mb-1.5">Ngày Hết Hiệu
+									Lực</label>
+								<input type="date" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"
+									[(ngModel)]="metadata.expireDate" (change)="syncMetadata()" />
+								<p *ngIf="metadataFieldErrors.expireDate" class="text-xs text-rose-500 mt-1">{{ metadataFieldErrors.expireDate }}</p>
+							</div>
+
+							<div>
+								<label class="block text-sm font-semibold text-slate-800 mb-1.5">Trạng Thái</label>
+								<select class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"
+									disabled>
+									<option *ngFor="let status of documentStatuses" [value]="status.value">{{
+										status.label }}</option>
+								</select>
+							</div>
+
+							<div class="md:col-span-2">
+								<label class="block text-sm font-semibold text-slate-800 mb-1.5">Nguồn Văn Bản</label>
+								<input type="url" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"
+									[(ngModel)]="metadata.sourceUrl" (blur)="syncMetadata()" />
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<aside class="xl:col-span-4 space-y-4">
+					<div class="action-card sticky top-4 z-20 bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+						<h3 class="text-sm font-semibold text-slate-900 mb-3">Hành Động Chính</h3>
+						<div class="space-y-2">
+							<button type="button"
+								class="action-btn action-btn-cyan w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-cyan-600 rounded-xl hover:bg-cyan-700 disabled:opacity-50"
+								[disabled]="isButtonsDisabled || isParsing" (click)="parseFromApi()">
+								Phân tích file
+							</button>
+							<button type="button"
+								class="action-btn action-btn-indigo w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 disabled:opacity-50"
+								[disabled]="isButtonsDisabled || isCreating" (click)="createDocument()">
+								Tạo văn bản
+							</button>
+							<button type="button"
+								class="action-btn w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-amber-900 bg-amber-100 border border-amber-300 rounded-xl hover:bg-amber-200"
+								[disabled]="isButtonsDisabled || isParsing || isCreating" (click)="clearForNewDocument()">
+								Làm mới
+							</button>
+							<!-- <button type="button" class="action-btn action-btn-emerald w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-emerald-600 rounded-xl hover:bg-emerald-700" (click)="saveDraft()">
+								Lưu nháp
+							</button> -->
+						</div>
+
+						<div *ngIf="isPdfParseFlow" class="mt-4 rounded-xl border border-cyan-200 bg-cyan-50/70 p-4">
+							<div class="flex items-center justify-between gap-3 mb-2">
+								<p class="text-xs font-semibold text-cyan-900">Tiến trình phân tích PDF</p>
+								<span class="text-xs font-bold text-cyan-800">{{ pdfParseProgress }}%</span>
+							</div>
+							<div class="w-full h-2 rounded-full bg-cyan-100 overflow-hidden">
+								<div class="h-full bg-cyan-600 transition-all duration-500 ease-out"
+									[style.width.%]="pdfParseProgress"></div>
+							</div>
+							<div class="mt-2 text-[11px] text-cyan-900">
+								<p>{{ pdfParseStatusLabel || 'Đang xử lý phân tích...' }}</p>
+								<p *ngIf="pdfTotalPages > 0" class="mt-1 text-cyan-700">
+									Đã xử lý {{ pdfProcessedPages }} / {{ pdfTotalPages }} trang
+								</p>
+							</div>
+							<button
+								type="button"
+								class="mt-3 w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+								[disabled]="!canCancelOcrJob"
+								(click)="cancelOcrJob()">
+								{{ isCancellingOcr ? 'Đang hủy tiến trình phân tích...' : 'Hủy tiến trình phân tích file' }}
+							</button>
+						</div>
+					</div>
+
+					<div class="side-card bg-white rounded-2xl border border-slate-100 shadow-sm p-5"
+						*ngIf="selectedNode as selectedNode">
+						<h3 class="text-sm font-semibold text-slate-900 mb-3">Chi Tiết Nút Đang Chọn</h3>
+						<p class="text-xs text-slate-500 mb-3">{{ getNodeFullPathLabel(selectedNode) }}</p>
+
+						<div class="space-y-2">
+							<label class="block text-xs font-semibold text-slate-700">Tên hiển thị</label>
+							<input type="text" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+								[ngModel]="getEditableTitle(selectedNode)"
+								(ngModelChange)="updateNodeField(selectedNode, 'title', $event)"
+								[disabled]="selectedNode.type === 'clause' || selectedNode.type === 'point'" />
+
+							<label class="block text-xs font-semibold text-slate-700"
+								*ngIf="selectedNode.type === 'article' || selectedNode.type === 'clause' || selectedNode.type === 'point'">Nội
+								dung</label>
+							<editor
+								*ngIf="selectedNode.type === 'article' || selectedNode.type === 'clause' || selectedNode.type === 'point'"
+								[init]="tinyEditorInit"
+								[ngModel]="selectedNode.subtitle || ''"
+								(ngModelChange)="updateNodeField(selectedNode, 'content', $event)">
+							</editor>
+
+							<label class="block text-xs font-semibold text-slate-700"
+								*ngIf="selectedNode.type === 'clause' || selectedNode.type === 'point'">Số
+								khoản/điểm</label>
+							<input *ngIf="selectedNode.type === 'clause' || selectedNode.type === 'point'" type="text"
+								class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+								(change)="updateNodeField(selectedNode, 'clauseNumber', $any($event.target).value)" />
+						</div>
+
+						<div class="mt-4 grid grid-cols-2 gap-2">
+							<button type="button"
+								class="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50"
+								[disabled]="isButtonsDisabled"
+								(click)="addSibling(selectedNode)">+ Cùng Cấp</button>
+							<ng-container *ngIf="selectedNode.type === 'chapter'; else defaultAddChild">
+								<button type="button"
+									class="px-3 py-2 text-xs font-semibold rounded-lg border border-cyan-300 bg-cyan-50 text-cyan-700 hover:bg-cyan-100"
+									[disabled]="isButtonsDisabled"
+									(click)="addChapterSection(selectedNode)">+ Mục</button>
+								<button type="button"
+									class="px-3 py-2 text-xs font-semibold rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
+									[disabled]="isButtonsDisabled"
+									(click)="addChapterArticle(selectedNode)">+ Điều</button>
+							</ng-container>
+							<ng-template #defaultAddChild>
+								<button type="button"
+									class="px-3 py-2 text-xs font-semibold rounded-lg border border-cyan-300 bg-cyan-50 text-cyan-700 hover:bg-cyan-100"
+									[disabled]="isButtonsDisabled"
+									(click)="addChild(selectedNode)">+ Con</button>
+							</ng-template>
+							<button type="button"
+								class="col-span-2 px-3 py-2 text-xs font-semibold rounded-lg border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100"
+								[disabled]="isButtonsDisabled"
+								(click)="deleteSelected(selectedNode)">Xóa (kèm toàn bộ node con)</button>
+						</div>
+					</div>
+
+					<!-- <div class="note-card bg-gradient-to-br from-cyan-50 to-blue-50 rounded-2xl border border-cyan-100 p-5">
+						<p class="text-sm font-semibold text-slate-900">Ghi Chú Flow</p>
+						<ul class="mt-2 text-xs text-slate-600 list-disc list-inside space-y-1">
+							<li>Cây đang dùng flattened state để tối ưu hiển thị.</li>
+							<li>Auto-numbering chạy sau mọi thao tác cấu trúc.</li>
+							<li>Parse và create đã gọi API thật từ backend.</li>
+							<li>Kéo thả hỗ trợ cùng cấp và cross-parent có kiểm tra nghiệp vụ.</li>
+						</ul>
+					</div> -->
+				</aside>
+
+				<section class="xl:col-span-12">
+					<div class="tree-panel bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+						<div class="mb-4 flex flex-wrap items-center gap-2">
+							<h2 class="text-lg font-semibold text-slate-900 mr-auto">3. Trình Chỉnh Sửa Cây Văn Bản</h2>
+							<button type="button"
+								class="tree-toolbar-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50"
+								(click)="undo()" [disabled]="isButtonsDisabled || !(canUndo$ | async)"
+								title="Hoàn tác thao tác vừa thực hiện">Hoàn tác</button>
+							<button type="button"
+								class="tree-toolbar-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50"
+								(click)="redo()" [disabled]="isButtonsDisabled || !(canRedo$ | async)"
+								title="Làm lại thao tác vừa hoàn tác">Làm lại</button>
+							<button type="button"
+								class="tree-toolbar-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50"
+								[disabled]="isButtonsDisabled"
+								(click)="expandAll()" title="Mở toàn bộ chương/mục/điều/khoản/điểm">Mở rộng tất
+								cả</button>
+							<button type="button"
+								class="tree-toolbar-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50"
+								[disabled]="isButtonsDisabled"
+								(click)="collapseAll()" title="Thu gọn toàn bộ cây">Thu gọn tất cả</button>
+						</div>
+
+						<!-- <div
+							class="mb-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+							Kéo thả: có thể sắp xếp trong cùng cấp hoặc kéo sang node cha hợp lệ. Nếu vi phạm quy tắc
+							nghiệp vụ, hệ thống sẽ chặn và báo lý do.
+						</div> -->
+
+						<div class="rounded-xl border border-slate-200 overflow-hidden">
+							<div #treeContainer class="h-[560px] overflow-y-auto tree-editor-surface" cdkDropList
+								[cdkDropListData]="flatNodes" (cdkDropListDropped)="onDrop($event)">
+								<div *ngFor="let node of flatNodes; trackBy: trackByNodeKey" cdkDrag
+									[cdkDragData]="node" class="tree-row px-3 py-2 text-sm border-b border-slate-100"
+									[attr.data-node-key]="node.key" (click)="onSelectNode(node)"
+									(cdkDragStarted)="onDragStarted(node)" (cdkDragEnded)="onDragEnded()" [ngClass]="{
+										'bg-cyan-50': selectedKey === node.key,
+										'opacity-80': draggingNodeKey === node.key,
+										'bg-rose-50 border-rose-200': issueCountForNode(node.key) > 0,
+										'bg-white': selectedKey !== node.key && issueCountForNode(node.key) === 0
+									}">
+									<div class="tree-node-line" [style.padding-left.px]="node.depth * 22">
+										<div cdkDragHandle class="tree-action-btn tree-action-drag mt-0.5"
+											title="Kéo để di chuyển node này">↕</div>
+										<button type="button" class="tree-action-btn" [disabled]="isButtonsDisabled || !node.isExpandable"
+											(click)="toggleNode(node)"
+											[title]="node.isExpandable ? (node.isExpanded ? 'Thu gọn node này' : 'Mở rộng node này') : 'Node này không có cấp con'">
+											{{ node.isExpandable ? (node.isExpanded ? '−' : '+') : '·' }}
+										</button>
+										<div class="tree-node-content" [title]="node.title">
+											<div class="tree-node-main">
+												<div class="font-medium text-slate-800"
+													*ngIf="!isInlineEditing(node, 'title')"
+													[innerHTML]="toDisplayHtml(node.title)"
+													(click)="startInlineEdit(node, 'title', $event)"></div>
+												<input *ngIf="isInlineEditing(node, 'title')" type="text"
+													class="tree-inline-input" [ngModel]="inlineEditingValue"
+													(ngModelChange)="inlineEditingValue = $event"
+													(keydown)="onInlineEditEnter(node, $event)"
+													(keydown.escape)="cancelInlineEdit($event)"
+													(blur)="commitInlineEdit(node)" (click)="$event.stopPropagation()"
+													autofocus />
+
+												<div class="text-xs text-slate-600 mt-1 whitespace-pre-wrap break-words"
+													*ngIf="canEditContent(node) && !isInlineEditing(node, 'content')"
+													(click)="startInlineEdit(node, 'content', $event)">
+													<span *ngIf="node.subtitle; else emptyInlineContent"
+														[innerHTML]="toDisplayHtml(node.subtitle)"></span>
+													<ng-template #emptyInlineContent>
+														<span class="italic text-slate-400">Nhấn để nhập nội
+															dung...</span>
+													</ng-template>
+												</div>
+												<div *ngIf="isInlineEditing(node, 'content')" (click)="$event.stopPropagation()">
+													<editor
+														[init]="tinyEditorInit"
+														[ngModel]="inlineEditingValue"
+														(ngModelChange)="inlineEditingValue = $event">
+													</editor>
+													<div class="mt-2 flex items-center gap-2">
+														<button
+															type="button"
+															class="px-2.5 py-1.5 text-[11px] font-semibold rounded-md border border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+															[disabled]="isButtonsDisabled"
+															(click)="commitInlineEdit(node, $event)">
+															Lưu
+														</button>
+														<button
+															type="button"
+															class="px-2.5 py-1.5 text-[11px] font-semibold rounded-md border border-slate-300 bg-white hover:bg-slate-50"
+															[disabled]="isButtonsDisabled"
+															(click)="cancelInlineEdit($event)">
+															Hủy
+														</button>
+													</div>
+												</div>
+
+												<div class="text-[10px] text-rose-600 font-semibold mt-1"
+													*ngIf="issueCountForNode(node.key) > 0">
+													{{ issueCountForNode(node.key) }} lỗi tại node này
+												</div>
+											</div>
+
+											<div class="tree-inline-actions" (click)="$event.stopPropagation()">
+												<button type="button" class="tree-inline-btn"
+													[disabled]="isButtonsDisabled"
+													title="Thêm node trước node hiện tại"
+													(click)="addBefore(node, $event)">+Trước</button>
+												<button type="button" class="tree-inline-btn"
+													[disabled]="isButtonsDisabled"
+													title="Thêm node sau node hiện tại"
+													(click)="addAfter(node, $event)">+Sau</button>
+												<button type="button" class="tree-inline-btn"
+													*ngIf="node.type !== 'chapter'"
+													[disabled]="isButtonsDisabled || !canAddInside(node)"
+													title="Thêm node con bên trong node hiện tại"
+													(click)="addInside(node, $event)">+Trong</button>
+												<button type="button" class="tree-inline-btn"
+													*ngIf="node.type === 'chapter'"
+													[disabled]="isButtonsDisabled"
+													title="Thêm Mục vào trong Chương"
+													(click)="addInsideSection(node, $event)">+Mục</button>
+												<button type="button" class="tree-inline-btn"
+													*ngIf="node.type === 'chapter'"
+													[disabled]="isButtonsDisabled"
+													title="Thêm Điều vào trong Chương (qua Mục ảo)"
+													(click)="addInsideArticle(node, $event)">+Điều</button>
+												<button type="button" class="tree-inline-btn tree-inline-btn-danger"
+													[disabled]="isButtonsDisabled"
+													title="Xóa node này và toàn bộ node con"
+													(click)="deleteInline(node, $event)">Xóa</button>
+											</div>
+										</div>
+									</div>
+									<div *cdkDragPlaceholder
+										class="h-11 my-1 rounded-md border-2 border-dashed border-cyan-500 bg-cyan-100/70">
+									</div>
+									<div *cdkDragPreview
+										class="px-3 py-2 rounded-md shadow-lg bg-cyan-600 text-white text-xs max-w-[620px]">
+										{{ node.title }}
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+		</div>
+	</main>
+
+	<div class="quick-action-dock fixed right-4 bottom-4 z-50 w-[min(92vw,18rem)] rounded-2xl border border-slate-200/80 bg-white/90 backdrop-blur-md p-3"
+		[ngClass]="{ 'quick-action-dock-collapsed': isQuickActionCollapsed }">
+		<div class="quick-action-header px-1" [ngClass]="{ 'pb-2 mb-2 border-b border-slate-200/80': !isQuickActionCollapsed }">
+			<div class="flex items-center justify-between gap-2">
+				<p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Hành động nhanh</p>
+				<button type="button" class="quick-action-toggle" (click)="toggleQuickActionDock()"
+					[attr.aria-label]="isQuickActionCollapsed ? 'Mở rộng cụm hành động nhanh' : 'Thu gọn cụm hành động nhanh'"
+					[attr.title]="isQuickActionCollapsed ? 'Mở rộng' : 'Thu gọn'">
+					{{ isQuickActionCollapsed ? '+' : '−' }}
+				</button>
+			</div>
+			<p class="text-xs text-slate-600 mt-0.5" *ngIf="!isQuickActionCollapsed">Tạo văn bản hoặc quay lại đầu trang</p>
+		</div>
+
+		<div class="flex flex-col gap-2" *ngIf="!isQuickActionCollapsed">
+			<button type="button"
+				class="quick-action-btn quick-action-btn-primary"
+				[disabled]="isButtonsDisabled || isCreating" (click)="createDocument()">
+				Tạo văn bản
+			</button>
+			<button type="button"
+				class="quick-action-btn quick-action-btn-secondary"
+				[disabled]="isButtonsDisabled"
+				(click)="scrollToTop()">
+				Lên đầu trang
+			</button>
+		</div>
+	</div>
+</div>

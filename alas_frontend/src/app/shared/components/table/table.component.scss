@@ -1,0 +1,91 @@
+:host {
+	--table-index-col-width: 3rem;
+	--table-code-col-width: 8rem;
+	--table-title-col-width: 15rem;
+	--table-author-col-width: 11rem;
+	--table-action-col-width: 10rem;
+}
+
+table {
+	border-collapse: separate;
+	border-spacing: 0;
+}
+
+th.sticky-index-col,
+td.sticky-index-col {
+	position: sticky;
+	left: 0;
+	min-width: var(--table-index-col-width);
+	width: var(--table-index-col-width);
+	max-width: var(--table-index-col-width);
+}
+
+th.sticky-index-col {
+	z-index: 40;
+	background: rgb(249 250 251);
+}
+
+td.sticky-index-col {
+	z-index: 20;
+	background: #fff;
+	box-shadow: none;
+}
+
+th.sticky-col-left,
+td.sticky-col-left {
+	position: sticky;
+}
+
+th.sticky-col-left {
+	z-index: 35;
+	background: rgb(249 250 251);
+}
+
+td.sticky-col-left {
+	z-index: 15;
+	background: #fff;
+	box-shadow: none;
+}
+
+th.sticky-col-left-1,
+td.sticky-col-left-1 {
+	left: var(--table-index-col-width);
+	min-width: var(--table-code-col-width);
+}
+
+th.sticky-col-left-2,
+td.sticky-col-left-2 {
+	left: calc(var(--table-index-col-width) + var(--table-code-col-width));
+	min-width: var(--table-title-col-width);
+}
+
+th.sticky-col-left-title,
+td.sticky-col-left-title {
+	left: var(--table-index-col-width);
+	min-width: var(--table-title-col-width);
+}
+
+th.sticky-col-left-3,
+td.sticky-col-left-3 {
+	left: calc(var(--table-index-col-width) + var(--table-code-col-width) + var(--table-title-col-width));
+	min-width: var(--table-author-col-width);
+	box-shadow: 1px 0 0 0 rgb(229 231 235), 8px 0 10px -10px rgb(17 24 39 / 20%);
+}
+
+th.sticky-col-right,
+td.sticky-col-right {
+	position: sticky;
+	right: 0;
+	min-width: var(--table-action-col-width);
+}
+
+th.sticky-col-right {
+	z-index: 35;
+	background: rgb(249 250 251);
+}
+
+td.sticky-col-right {
+	z-index: 15;
+	background: #fff;
+	box-shadow: -1px 0 0 0 rgb(229 231 235), -8px 0 10px -10px rgb(17 24 39 / 20%);
+}

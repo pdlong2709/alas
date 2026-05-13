@@ -1,0 +1,744 @@
+<app-header></app-header>
+
+<main
+  class="min-h-screen"
+  style="
+    background: #f5f7fa;
+    font-family: Roboto, &quot;Helvetica Neue&quot;, sans-serif;
+  "
+>
+  <!-- Scroll nav dots -->
+  <div
+    class="fixed right-5 top-1/2 transform -translate-y-1/2 z-30 hidden lg:flex flex-col gap-3"
+  >
+    <button
+      *ngFor="let section of sections"
+      (click)="scrollToSection(section)"
+      class="relative group flex items-center justify-end"
+    >
+      <span
+        class="absolute right-6 text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap px-2 py-1 rounded"
+        style="
+          color: #1a3a5c;
+          background: #fff;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        "
+        >{{ getSectionTitle(section) }}</span
+      >
+      <div
+        class="w-2.5 h-2.5 rounded-full border-2 transition-all duration-300"
+        [ngClass]="visibleSection === section ? 'scale-125' : ''"
+        [style.background]="
+          visibleSection === section ? '#1a3a5c' : 'transparent'
+        "
+        [style.border-color]="
+          visibleSection === section ? '#1a3a5c' : '#c0ccd8'
+        "
+      ></div>
+    </button>
+  </div>
+
+  <!-- HERO -->
+  <section
+    id="hero"
+    class="relative min-h-screen flex items-center justify-center overflow-hidden"
+    style="
+      background: linear-gradient(
+        145deg,
+        #ffffff 0%,
+        #f8fafc 50%,
+        #f1f5f9 100%
+      );
+    "
+  >
+    <!-- Animated gradient background -->
+    <div class="absolute inset-0 opacity-30">
+      <div
+        class="absolute inset-0 bg-gradient-to-br from-blue-50 via-transparent to-amber-50"
+      ></div>
+      <div
+        class="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl animate-blob"
+      ></div>
+      <div
+        class="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-2000"
+      ></div>
+      <div
+        class="absolute -bottom-8 left-20 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-4000"
+      ></div>
+    </div>
+
+    <!-- Sophisticated grid pattern -->
+    <div
+      class="absolute inset-0 opacity-[0.03]"
+      style="
+        background-image:
+          linear-gradient(rgba(0, 0, 0, 0.1) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 0, 0, 0.1) 1px, transparent 1px);
+        background-size: 48px 48px;
+      "
+    ></div>
+    <!-- Main content -->
+    <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-16 w-full py-24">
+      <div class="max-w-4xl mx-auto text-center">
+        <!-- Modern badge with glow effect -->
+        <div class="mb-8 animate-fade-in-up">
+          <div
+            class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full backdrop-blur-sm"
+            style="
+              background: rgba(26, 58, 92, 0.08);
+              border: 1px solid rgba(26, 58, 92, 0.15);
+              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            "
+          >
+            <div class="relative">
+              <div
+                class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"
+              ></div>
+              <div
+                class="absolute inset-0 w-2 h-2 rounded-full bg-amber-500 animate-ping opacity-75"
+              ></div>
+            </div>
+            <span
+              class="text-sm font-semibold tracking-wide"
+              style="
+                background: linear-gradient(135deg, #1a3a5c 0%, #2c5a7a 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+              "
+            >
+              Hệ thống Trợ lý Pháp lý Thông minh dựa trên AI
+            </span>
+          </div>
+        </div>
+
+        <!-- Main heading with gradient text -->
+        <h1
+          class="font-bold mb-8 leading-tight animate-fade-in-up animation-delay-200"
+          style="font-size: clamp(2.8rem, 6vw, 5rem); line-height: 1.1"
+        >
+          <span class="block" style="color: #0a1a2f"> Tra cứu & Tư vấn </span>
+          <span
+            class="block mt-2"
+            style="
+              background: linear-gradient(
+                135deg,
+                #1a5ab4 0%,
+                #2c7ad0 50%,
+                #1a3a5c 100%
+              );
+              -webkit-background-clip: text;
+              -webkit-text-fill-color: transparent;
+              background-clip: text;
+            "
+          >
+            Bộ luật Lao động
+          </span>
+          <span class="block mt-2" style="color: #0a1a2f"> Việt Nam </span>
+        </h1>
+
+        <!-- Description with better typography -->
+        <p
+          class="text-xl leading-relaxed mb-12 mx-auto max-w-2xl animate-fade-in-up animation-delay-400"
+          style="color: #4a627a; font-weight: 400; line-height: 1.6"
+        >
+          Tra cứu văn bản pháp luật, tình huống điển hình và nhận tư vấn từ AI
+          chuyên sâu về Lao động.
+          <span class="font-semibold" style="color: #1a5ab4"
+            >Chính xác — Cập nhật — Đáng tin cậy.</span
+          >
+        </p>
+
+        <!-- Enhanced CTA buttons -->
+        <div
+          class="flex flex-wrap justify-center gap-5 mb-16 animate-fade-in-up animation-delay-600"
+        >
+          <a
+            routerLink="/register"
+            class="group relative inline-flex items-center gap-3 px-10 py-4.5 font-semibold rounded-2xl transition-all duration-300 text-base overflow-hidden"
+            style="
+              background: linear-gradient(135deg, #1a3a5c 0%, #0f2a44 100%);
+              color: #fff;
+              box-shadow: 0 8px 24px rgba(26, 58, 92, 0.25);
+            "
+          >
+            <span class="relative z-10 flex items-center gap-3">
+              <i-lucide name="user" class="w-5 h-5"></i-lucide>
+              Đăng ký miễn phí
+            </span>
+            <div
+              class="absolute inset-0 bg-gradient-to-r from-amber-500 to-amber-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            ></div>
+          </a>
+          <a
+            routerLink="/login"
+            class="group inline-flex items-center gap-3 px-10 py-4.5 font-semibold rounded-2xl transition-all duration-300 text-base relative overflow-hidden"
+            style="
+              border: 2px solid #1a3a5c;
+              color: #1a3a5c;
+              background: rgba(255, 255, 255, 0.9);
+              backdrop-filter: blur(10px);
+            "
+          >
+            <span class="relative z-10 flex items-center gap-3">
+              Đăng nhập
+              <i-lucide
+                name="arrow-right"
+                class="w-5 h-5 group-hover:translate-x-1 transition-transform"
+              ></i-lucide>
+            </span>
+            <div
+              class="absolute inset-0 bg-gradient-to-r from-amber-50 to-amber-100 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            ></div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" class="py-20" style="background: #fff">
+    <div class="max-w-7xl mx-auto px-6 lg:px-16">
+      <div
+        class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14"
+      >
+        <div class="flex items-center gap-3 mb-8">
+            <div class="w-8 h-px" style="background: #c9a84c"></div>
+            <span
+              class="text-xs font-bold tracking-widest uppercase"
+              style="color: #c9a84c; letter-spacing: 0.2em"
+              >Tính năng</span
+            >
+          </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Card 1: Văn bản pháp luật -->
+        <div
+          class="rounded-2xl p-8 border transition-all duration-300 group flex flex-col hover:-translate-y-1"
+          style="
+            background: #f0f7ff;
+            border-color: #d0e4f7;
+            box-shadow: 0 2px 12px rgba(26, 58, 92, 0.04);
+          "
+        >
+          <div
+            class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6"
+            style="background: #1a3a5c"
+          >
+            <i-lucide
+              name="book-open"
+              class="w-6 h-6"
+              style="color: #fff"
+            ></i-lucide>
+          </div>
+          <h3 class="text-xl font-bold mb-3" style="color: #0d2137">
+            Tra cứu văn bản pháp luật
+          </h3>
+          <p
+            class="leading-relaxed mb-6 flex-1"
+            style="color: #4a6380; font-size: 0.95rem"
+          >
+            Tìm kiếm, lọc và xem chi tiết các văn bản luật, nghị định, thông tư
+            về Lao động đang có hiệu lực.
+          </p>
+          <a
+            href="/legalDocument"
+            class="inline-flex items-center gap-2 text-sm font-semibold transition-all duration-200 group-hover:gap-3"
+            style="color: #1a3a5c"
+          >
+            Xem văn bản <i-lucide name="arrow-right" class="w-4 h-4"></i-lucide>
+          </a>
+        </div>
+
+        <!-- Card 2: Tình huống pháp lý -->
+        <div
+          class="rounded-2xl p-8 border transition-all duration-300 group flex flex-col hover:-translate-y-1"
+          style="
+            background: #fffbf0;
+            border-color: #f0dfa0;
+            box-shadow: 0 2px 12px rgba(201, 168, 76, 0.06);
+          "
+        >
+          <div
+            class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6"
+            style="background: #c9a84c"
+          >
+            <i-lucide
+              name="file-text"
+              class="w-6 h-6"
+              style="color: #fff"
+            ></i-lucide>
+          </div>
+          <h3 class="text-xl font-bold mb-3" style="color: #0d2137">
+            Tình huống pháp lý điển hình
+          </h3>
+          <p
+            class="leading-relaxed mb-6 flex-1"
+            style="color: #4a6380; font-size: 0.95rem"
+          >
+            Khám phá các tình huống lao động thực tế đã được chuyên gia biên
+            soạn và phê duyệt, có căn cứ pháp lý rõ ràng.
+          </p>
+          <a
+            href="/legal-situation"
+            class="inline-flex items-center gap-2 text-sm font-semibold transition-all duration-200 group-hover:gap-3"
+            style="color: #a07c2a"
+          >
+            Xem tình huống
+            <i-lucide name="arrow-right" class="w-4 h-4"></i-lucide>
+          </a>
+        </div>
+
+        <!-- Card 3: AI — locked -->
+        <div
+          class="rounded-2xl p-8 border relative overflow-hidden flex flex-col hover:-translate-y-1 transition-all duration-300"
+          style="
+            background: #f0f7ff;
+            border-color: #d0e4f7;
+            box-shadow: 0 2px 12px rgba(26, 58, 92, 0.04);
+          "
+        >
+          <div
+            class="absolute top-4 right-4 flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
+            style="
+              background: rgba(201, 168, 76, 0.15);
+              color: #a07c2a;
+              border: 1px solid rgba(201, 168, 76, 0.3);
+            "
+          >
+            <i-lucide name="lock" class="w-3 h-3"></i-lucide> Cần đăng nhập
+          </div>
+          <div
+            class="w-14 h-14 rounded-2xl flex items-center justify-center mb-6"
+            style="background: rgba(26, 58, 92, 0.1)"
+          >
+            <i-lucide
+              name="message-square"
+              class="w-6 h-6"
+              style="color: #1a3a5c"
+            ></i-lucide>
+          </div>
+          <h3 class="text-xl font-bold mb-3" style="color: #0d2137">
+            Tư vấn pháp lý bằng AI
+          </h3>
+          <p
+            class="leading-relaxed mb-6 flex-1"
+            style="color: #4a6380; font-size: 0.95rem"
+          >
+            Đặt câu hỏi và nhận tư vấn chi tiết từ AI, có trích dẫn điều luật cụ
+            thể, lưu lịch sử, gửi chuyên gia đánh giá.
+          </p>
+          <a
+            routerLink="/register"
+            class="inline-flex items-center gap-2 text-sm font-bold"
+            style="color: #1a3a5c"
+          >
+            Đăng ký để sử dụng
+            <i-lucide name="arrow-right" class="w-4 h-4"></i-lucide>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI FEATURE -->
+  <section
+    id="ai-feature"
+    class="py-20"
+    style="background: linear-gradient(135deg, #ebf3ff 0%, #f5f0e8 100%)"
+  >
+    <div class="max-w-7xl mx-auto px-6 lg:px-16">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <!-- Left -->
+        <div>
+          <div class="flex items-center gap-3 mb-8">
+            <div class="w-8 h-px" style="background: #c9a84c"></div>
+            <span
+              class="text-xs font-bold tracking-widest uppercase"
+              style="color: #c9a84c; letter-spacing: 0.2em"
+              >Tính năng AI</span
+            >
+          </div>
+          <h2
+            class="text-3xl md:text-4xl font-bold mb-4"
+            style="color: #0d2137; line-height: 1.25"
+          >
+            Tư vấn pháp lý thông minh<br />
+            <span style="color: #1a5ab4">dành cho tài khoản đã đăng ký</span>
+          </h2>
+          <p class="text-base leading-relaxed mb-10" style="color: #4a6380">
+            Hệ thống AI phân tích câu hỏi, tra cứu văn bản pháp luật tương ứng
+            và đưa ra tư vấn có trích dẫn điều luật chính xác. Mỗi câu trả lời
+            đều có thể được chuyên gia kiểm duyệt.
+          </p>
+
+          <div class="space-y-5 mb-10">
+            <div *ngFor="let feat of aiFeatures" class="flex items-start gap-4">
+              <div
+                class="w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center mt-0.5"
+                style="
+                  background: #fff;
+                  border: 1.5px solid #d0e4f7;
+                  box-shadow: 0 2px 6px rgba(26, 58, 92, 0.06);
+                "
+              >
+                <i-lucide
+                  [name]="feat.icon"
+                  class="w-4 h-4"
+                  style="color: #1a3a5c"
+                ></i-lucide>
+              </div>
+              <div>
+                <div class="font-semibold mb-0.5" style="color: #0d2137">
+                  {{ feat.title }}
+                </div>
+                <div class="text-sm leading-relaxed" style="color: #5a7a99">
+                  {{ feat.desc }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex gap-4 flex-wrap">
+            <a
+              routerLink="/register"
+              class="inline-flex items-center gap-2 px-7 py-3.5 font-semibold rounded-xl text-base transition-all"
+              style="
+                background: #1a3a5c;
+                color: #fff;
+                box-shadow: 0 4px 14px rgba(26, 58, 92, 0.2);
+              "
+            >
+              Tạo tài khoản
+              <i-lucide name="arrow-right" class="w-5 h-5"></i-lucide>
+            </a>
+            <a
+              routerLink="/login"
+              class="inline-flex items-center gap-2 px-7 py-3.5 font-semibold rounded-xl text-base transition-all"
+              style="
+                border: 1.5px solid #1a3a5c;
+                color: #1a3a5c;
+                background: #fff;
+              "
+            >
+              Đăng nhập
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: chat UI -->
+        <div
+          class="rounded-2xl overflow-hidden"
+          style="
+            background: #fff;
+            border: 1px solid #d0e4f7;
+            box-shadow: 0 16px 48px rgba(26, 58, 92, 0.1);
+          "
+        >
+          <div
+            class="flex items-center gap-3 px-5 py-4"
+            style="background: #1a3a5c"
+          >
+            <div
+              class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
+              style="background: rgba(201, 168, 76, 0.25)"
+            >
+              <i-lucide
+                name="scale"
+                class="w-4 h-4"
+                style="color: #c9a84c"
+              ></i-lucide>
+            </div>
+            <div>
+              <div class="text-sm font-semibold" style="color: #fff">
+                Trợ lý Pháp lý ALAS
+              </div>
+              <div class="text-xs" style="color: rgba(255, 255, 255, 0.5)">
+                Chuyên sâu Bộ luật Lao động
+              </div>
+            </div>
+            <div class="ml-auto flex items-center gap-1.5">
+              <div
+                class="w-2 h-2 rounded-full"
+                style="background: #22c55e"
+              ></div>
+              <span class="text-xs" style="color: rgba(255, 255, 255, 0.5)"
+                >Đang hoạt động</span
+              >
+            </div>
+          </div>
+
+          <div class="p-5 space-y-4" style="background: #f8fbff">
+            <div class="flex justify-end">
+              <div
+                class="max-w-xs px-4 py-3 rounded-2xl rounded-tr-sm text-sm"
+                style="background: #1a3a5c; color: #fff"
+              >
+                Người lao động bị sa thải có được hưởng trợ cấp thôi việc không?
+              </div>
+            </div>
+            <div class="flex justify-start">
+              <div
+                class="max-w-sm px-4 py-3 rounded-2xl rounded-tl-sm text-sm space-y-2"
+                style="
+                  background: #fff;
+                  color: #2d4a62;
+                  border: 1px solid #d0e4f7;
+                  box-shadow: 0 2px 8px rgba(26, 58, 92, 0.05);
+                "
+              >
+                <p>
+                  Theo
+                  <strong style="color: #1a5ab4">Điều 46 BLLĐ 2019</strong>,
+                  người lao động bị sa thải do vi phạm kỷ luật
+                  <strong>không được</strong> hưởng trợ cấp thôi việc.
+                </p>
+                <p>
+                  Nếu trường hợp sa thải không đúng quy trình, người lao động có
+                  quyền khiếu nại và được bảo vệ theo
+                  <strong style="color: #1a5ab4">Điều 41</strong>.
+                </p>
+                <div
+                  class="flex items-center gap-2 pt-2"
+                  style="border-top: 1px solid #e2eef8"
+                >
+                  <i-lucide
+                    name="book-open"
+                    class="w-3.5 h-3.5"
+                    style="color: #c9a84c"
+                  ></i-lucide>
+                  <span class="text-xs" style="color: #7a94aa"
+                    >BLLĐ 2019 · Điều 46, 41, 125</span
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <div
+                class="max-w-xs px-4 py-3 rounded-2xl rounded-tr-sm text-sm"
+                style="background: #1a3a5c; color: #fff"
+              >
+                Thủ tục khiếu nại cụ thể như thế nào?
+              </div>
+            </div>
+            <div class="relative">
+              <div
+                class="flex justify-start opacity-20 pointer-events-none select-none"
+              >
+                <div
+                  class="max-w-sm px-4 py-3 rounded-2xl rounded-tl-sm text-sm"
+                  style="
+                    background: #fff;
+                    color: #2d4a62;
+                    border: 1px solid #d0e4f7;
+                  "
+                >
+                  Người lao động có thể khiếu nại...
+                </div>
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <div
+                  class="flex items-center gap-3 px-5 py-3 rounded-xl"
+                  style="
+                    background: #fff;
+                    border: 1.5px solid #c9a84c;
+                    box-shadow: 0 4px 16px rgba(201, 168, 76, 0.2);
+                  "
+                >
+                  <i-lucide
+                    name="lock"
+                    class="w-4 h-4"
+                    style="color: #c9a84c"
+                  ></i-lucide>
+                  <span class="text-sm font-semibold" style="color: #a07c2a"
+                    >Đăng nhập để xem tiếp</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="px-5 py-4"
+            style="background: #fff; border-top: 1px solid #e2eef8"
+          >
+            <div
+              class="flex items-center gap-3 px-4 py-3 rounded-xl"
+              style="background: #f5f7fa; border: 1px solid #d8e4ee"
+            >
+              <span class="text-sm flex-1" style="color: #b0bfc9"
+                >Đăng nhập để đặt câu hỏi...</span
+              >
+              <i-lucide
+                name="lock"
+                class="w-4 h-4"
+                style="color: #b0bfc9"
+              ></i-lucide>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how-it-works" class="py-20" style="background: #fff">
+    <div class="max-w-6xl mx-auto px-6 lg:px-16">
+      <div class="text-center mb-14">
+        <p
+          class="text-xs font-bold tracking-widest uppercase mb-3"
+          style="color: #c9a84c; letter-spacing: 0.2em"
+        >
+          Quy trình
+        </p>
+        <h2 class="text-3xl md:text-4xl font-bold" style="color: #0d2137">
+          Cách hệ thống hoạt động
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-0">
+        <div
+          *ngFor="let step of howItWorks; let i = index; let last = last"
+          class="flex flex-col items-center text-center relative"
+        >
+          <div
+            *ngIf="!last"
+            class="hidden md:block absolute top-8 left-1/2 w-full h-px z-0"
+            style="
+              background: linear-gradient(
+                to right,
+                #d0e4f7,
+                rgba(208, 228, 247, 0.2)
+              );
+            "
+          ></div>
+
+          <div
+            class="relative z-10 w-16 h-16 rounded-full flex items-center justify-center mb-5 border-2"
+            style="
+              background: #fff;
+              border-color: #d0e4f7;
+              box-shadow: 0 4px 14px rgba(26, 58, 92, 0.08);
+            "
+          >
+            <span class="text-xl font-bold" style="color: #1a3a5c">{{
+              i + 1
+            }}</span>
+          </div>
+
+          <div
+            class="w-10 h-10 rounded-xl flex items-center justify-center mb-4"
+            style="background: #ebf3ff"
+          >
+            <i-lucide
+              [name]="step.icon"
+              class="w-5 h-5"
+              style="color: #1a3a5c"
+            ></i-lucide>
+          </div>
+
+          <h4 class="font-bold mb-2" style="color: #0d2137">
+            {{ step.title }}
+          </h4>
+          <p
+            class="text-sm leading-relaxed"
+            style="color: #5a7a99; max-width: 160px"
+          >
+            {{ step.description }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section
+    id="cta"
+    class="py-20"
+    style="background: #ebf3ff; border-top: 1px solid #d0e4f7"
+  >
+    <div class="max-w-4xl mx-auto px-6 lg:px-16 text-center">
+      <div
+        class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-8"
+        style="
+          background: #fff;
+          border: 1.5px solid #d0e4f7;
+          box-shadow: 0 4px 16px rgba(26, 58, 92, 0.08);
+        "
+      >
+        <i-lucide
+          name="shield-check"
+          class="w-8 h-8"
+          style="color: #1a3a5c"
+        ></i-lucide>
+      </div>
+
+      <h2 class="text-3xl md:text-4xl font-bold mb-5" style="color: #0d2137">
+        Tạo tài khoản để sử dụng<br />đầy đủ tính năng
+      </h2>
+      <p class="text-lg mb-10 max-w-xl mx-auto" style="color: #4a6380">
+        Đăng ký miễn phí để truy cập tư vấn AI, lưu lịch sử tra cứu, xuất văn
+        bản và nhiều tính năng dành riêng cho thành viên.
+      </p>
+
+      <div class="flex flex-wrap justify-center gap-4 mb-14">
+        <a
+          routerLink="/register"
+          class="inline-flex items-center gap-3 px-10 py-4 font-semibold rounded-xl text-base transition-all"
+          style="
+            background: #1a3a5c;
+            color: #fff;
+            box-shadow: 0 6px 20px rgba(26, 58, 92, 0.2);
+          "
+        >
+          <i-lucide name="user" class="w-5 h-5"></i-lucide>
+          Đăng ký miễn phí
+        </a>
+        <a
+          routerLink="/login"
+          class="inline-flex items-center gap-2 px-8 py-4 font-semibold rounded-xl text-base transition-all"
+          style="border: 1.5px solid #1a3a5c; color: #1a3a5c; background: #fff"
+        >
+          Tôi đã có tài khoản
+        </a>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-8">
+        <div class="flex items-center gap-2 text-sm" style="color: #5a7a99">
+          <i-lucide
+            name="check-circle"
+            class="w-5 h-5"
+            style="color: #22c55e"
+          ></i-lucide>
+          Không có quảng cáo
+        </div>
+        <div class="flex items-center gap-2 text-sm" style="color: #5a7a99">
+          <i-lucide
+            name="check-circle"
+            class="w-5 h-5"
+            style="color: #22c55e"
+          ></i-lucide>
+          Bảo mật thông tin
+        </div>
+        <div class="flex items-center gap-2 text-sm" style="color: #5a7a99">
+          <i-lucide
+            name="check-circle"
+            class="w-5 h-5"
+            style="color: #22c55e"
+          ></i-lucide>
+          Cập nhật văn bản liên tục
+        </div>
+        <div class="flex items-center gap-2 text-sm" style="color: #5a7a99">
+          <i-lucide
+            name="check-circle"
+            class="w-5 h-5"
+            style="color: #22c55e"
+          ></i-lucide>
+          Chuyên gia kiểm duyệt
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<app-footer (scrollTo)="onFooterScrollTo($event)"></app-footer>

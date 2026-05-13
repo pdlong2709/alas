@@ -1,0 +1,132 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50">
+
+    <!-- Background -->
+    <div class="absolute inset-0 overflow-hidden">
+        <div
+            class="absolute -top-40 -right-40 w-80 h-80 bg-blue-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob">
+        </div>
+        <div
+            class="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000">
+        </div>
+        <div
+            class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-pink-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000">
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex items-center justify-between">
+                <a routerLink="/" class="flex items-center space-x-3 group">
+                    <img src="/logo1.png"
+                            class="w-10 h-10 transition-transform group-hover:rotate-6 group-hover:scale-110"
+                            alt="ALAS Logo" />
+                    <div>
+                        <h1
+                            class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                            ALAS
+                        </h1>
+                        <p class="text-xs text-gray-500">AI Legal Assistant System</p>
+                    </div>
+                </a>
+
+                <div class="flex items-center space-x-4">
+                    <a routerLink="/" class="text-sm text-gray-600 hover:text-blue-600 flex items-center">
+                        <lucide-icon name="chevron-left" class="my-icon h-4 w-4 mr-1"></lucide-icon>
+                        Trang chủ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Content -->
+    <main class="relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col lg:flex-row items-center justify-center min-h-[calc(100vh-200px)]">
+                <!-- Left Side - Illustration/Info -->
+                <div class="lg:w-1/2 lg:pr-12 mb-12 lg:mb-0">
+                    <div class="max-w-md mx-auto">
+                        <div class="mb-8">
+                            <h2 class="text-4xl md:text-5xl font-bold mb-4">
+                                <span class="block">Chào mừng đến với</span>
+                                <span class="block text-gradient">ALAS</span>
+                            </h2>
+                            <p class="text-xl text-gray-600">
+                                {{subtitle || 'Hệ thống Trợ lý Pháp lý AI tiên tiến nhất Việt Nam'}}
+                            </p>
+                        </div>
+                        <div class="space-y-6">
+                            @for(feature of featureList; track $index) {
+                            <div key={index} class="flex items-start space-x-4">
+                                <div class="flex-shrink-0 mt-1">
+                                    <div
+                                        class="h-6 w-6 bg-gradient-to-br from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
+                                        <div class="h-2 w-2 bg-white rounded-full"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">{{feature.title}}</h4>
+                                    <p class="text-gray-600">{{feature.desc}}</p>
+                                </div>
+                            </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side - Form -->
+                <div class="lg:w-1/2">
+                    <div class="max-w-md w-full mx-auto">
+                        <div class="relative">
+
+                            <div
+                                class="absolute -inset-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl blur opacity-30">
+                            </div>
+
+
+                            <div class="relative bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl p-8">
+                                @if(title){
+                                <div class="text-center mb-8">
+                                    <h3 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2">{{title}}</h3>
+                                    <p class="text-gray-600">
+                                        {{ 'Vui lòng điền thông tin để tiếp tục'}}
+                                    </p>
+                                </div>
+                                }
+
+                                <ng-content></ng-content>
+                            </div>
+                        </div>
+
+
+                        <div class="mt-8 text-center text-sm text-gray-600">
+                            <p>Bằng việc tiếp tục, bạn đồng ý với <a routerLink="/privacyPolicy"
+                                    class="text-blue-600 hover:text-blue-800 font-medium">Điều khoản dịch vụ</a> và
+                                <a routerLink="/privacyPolicy"
+                                    class="text-blue-600 hover:text-blue-800 font-medium">Chính sách bảo
+                                    mật</a> của chúng tôi.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-gray-200">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-600 text-sm">
+                    © 2026 ALAS Technologies. Bảo lưu mọi quyền.
+                </p>
+                <!-- <div class="flex items-center space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="text-sm text-gray-600 hover:text-blue-600">Hỗ trợ</a>
+                    <a href="#" class="text-sm text-gray-600 hover:text-blue-600">Liên hệ</a>
+                    <a href="#" class="text-sm text-gray-600 hover:text-blue-600">Chính sách</a>
+                </div> -->
+            </div>
+        </div>
+    </footer>
+</div>

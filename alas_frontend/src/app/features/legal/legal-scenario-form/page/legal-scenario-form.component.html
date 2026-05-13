@@ -1,0 +1,736 @@
+﻿<div class="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+  <app-header></app-header>
+
+  <main class="py-8 mb-8">
+    <!-- Loading Overlay -->
+    <div *ngIf="detailLoading" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-15">
+      <app-skeleton-page-header [showBadge]="false"></app-skeleton-page-header>
+      <app-skeleton-filter-bar [filterCount]="4" [showSearchHeader]="false"
+        gridCols="grid-cols-1"></app-skeleton-filter-bar>
+    </div>
+
+    <!-- Page Header -->
+    <ng-container *ngIf="!detailLoading">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-15 mb-8">
+        <div class="flex items-center gap-3">
+          <button (click)="goBack()" class="p-2 hover:bg-gray-100 rounded-lg transition cursor-pointer">
+            <lucide-icon name="arrow-left" class="w-5 h-5 text-gray-600"></lucide-icon>
+          </button>
+          <div class="flex-1">
+            <h1 class="text-2xl font-bold text-gray-900">{{ pageTitle }}</h1>
+            <p class="text-gray-500 text-sm mt-1">{{ pageSubtitle }}</p>
+          </div>
+          <!-- View mode actions -->
+          <div *ngIf="mode === 'view'" class="flex items-center gap-3">
+            <span [class]="
+                'inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-full border ' +
+                getStatusClass(scenario.status)
+              ">
+              {{ getStatusLabel(scenario.status) }}
+            </span>
+            <button (click)="toggleEdit()"
+              class="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-colors cursor-pointer text-sm font-medium">
+              <lucide-icon name="edit-2" class="w-4 h-4"></lucide-icon>
+              Chỉnh sửa
+            </button>
+          </div>
+        </div>
+
+        <!-- Metadata (view mode) -->
+        <div *ngIf="mode === 'view' && (scenario.createdAt || scenario.updatedAt)"
+          class="mt-4 flex flex-wrap items-center gap-4 text-xs text-gray-400">
+          <span *ngIf="scenario.createdAt" class="flex items-center gap-1">
+            <lucide-icon name="clock" class="w-3.5 h-3.5"></lucide-icon>
+            Tạo lúc: {{ formatDate(scenario.createdAt) }}
+          </span>
+          <span *ngIf="scenario.updatedAt" class="flex items-center gap-1">
+            <lucide-icon name="clock" class="w-3.5 h-3.5"></lucide-icon>
+            Cập nhật: {{ formatDate(scenario.updatedAt) }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Stepper Progress Bar -->
+      <div *ngIf="!isReadonly" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <div class="flex items-center justify-between">
+            <ng-container *ngFor="let step of steps; let i = index; let last = last">
+              <!-- Step item -->
+              <div class="flex items-center gap-3 cursor-pointer" (click)="goToStep(step.number)">
+                <div [class]="
+                    'flex items-center justify-center w-9 h-9 rounded-full text-sm font-semibold transition-all duration-300 ' +
+                    (currentStep === step.number
+                      ? 'bg-teal-600 text-white shadow-md shadow-teal-200'
+                      : currentStep > step.number
+                        ? 'bg-teal-100 text-teal-700 border-2 border-teal-400'
+                        : 'bg-gray-100 text-gray-400 border-2 border-gray-200')
+                  ">
+                  <span *ngIf="currentStep <= step.number">{{
+                    step.number
+                    }}</span>
+                  <lucide-icon *ngIf="currentStep > step.number" name="check-circle" class="w-5 h-5"></lucide-icon>
+                </div>
+                <div class="hidden sm:block">
+                  <p [class]="
+                      'text-sm font-medium transition-colors duration-300 ' +
+                      (currentStep === step.number
+                        ? 'text-teal-700'
+                        : currentStep > step.number
+                          ? 'text-teal-600'
+                          : 'text-gray-400')
+                    ">
+                    Bước {{ step.number }}
+                  </p>
+                  <p [class]="
+                      'text-xs transition-colors duration-300 ' +
+                      (currentStep === step.number
+                        ? 'text-teal-600'
+                        : currentStep > step.number
+                          ? 'text-teal-500'
+                          : 'text-gray-400')
+                    ">
+                    {{ step.label }}
+                  </p>
+                </div>
+              </div>
+              <!-- Connector line -->
+              <div *ngIf="!last" class="flex-1 mx-4">
+                <div class="h-0.5 rounded-full transition-all duration-500" [class]="
+                    currentStep > step.number ? 'bg-teal-400' : 'bg-gray-200'
+                  "></div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Content -->
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <!-- ==================== STEP 1: Thông tin tình huống ==================== -->
+        <div *ngIf="currentStep === 1 || isReadonly" class="space-y-6">
+          <!-- Section 1: Basic Information -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <div class="flex items-center gap-3 mb-6">
+              <div class="p-2 bg-teal-50 rounded-lg">
+                <lucide-icon name="file-text" class="w-5 h-5 text-teal-600"></lucide-icon>
+              </div>
+              <h2 class="text-lg font-semibold text-gray-900">
+                Thông tin cơ bản
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <!-- Scenario Number -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Mã tình huống</label>
+                <input *ngIf="!isReadonly" type="text" [(ngModel)]="scenario.scenarioNumber" placeholder="Tự động tạo"
+                  [disabled]="mode === 'create'"
+                  class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed" />
+                <p *ngIf="isReadonly" class="text-sm text-gray-900 bg-gray-50 px-4 py-2.5 rounded-xl font-mono">
+                  {{ scenario.scenarioNumber || "—" }}
+                </p>
+              </div>
+
+              <!-- Category -->
+              <div id="field-category">
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Danh mục <span
+                    class="text-red-500">*</span></label>
+                <div *ngIf="!isReadonly">
+                  <app-custom-dropdown [items]="categoryDropdownItems" [selected]="selectedCategoryLabel"
+                    (selectedChange)="onCategorySelect($event)" widthClass="w-full">
+                  </app-custom-dropdown>
+                </div>
+                <p *ngIf="validationErrors['category'] && !isReadonly" class="text-xs text-red-500 mt-1">
+                  {{ validationErrors["category"] }}
+                </p>
+                <p *ngIf="isReadonly" class="px-4 py-2.5 rounded-xl bg-gray-50">
+                  <span *ngIf="scenario.category" [class]="
+                      'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium rounded-full border ' +
+                      getCategoryClass(scenario.category)
+                    ">
+                    {{ getCategoryLabel(scenario.category) }}
+                  </span>
+                  <span *ngIf="!scenario.category" class="text-sm text-gray-400">—</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Title -->
+            <div id="field-title" class="mb-4">
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Tiêu đề <span
+                  class="text-red-500">*</span></label>
+              <input *ngIf="!isReadonly" type="text" [(ngModel)]="scenario.title"
+                placeholder="Nhập tiêu đề tình huống pháp lý" [class]="
+                  'w-full px-4 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all ' +
+                  (validationErrors['title']
+                    ? 'border-red-400'
+                    : 'border-gray-200')
+                " />
+              <p *ngIf="validationErrors['title'] && !isReadonly" class="text-xs text-red-500 mt-1">
+                {{ validationErrors["title"] }}
+              </p>
+              <p *ngIf="isReadonly" class="text-sm text-gray-900 bg-gray-50 px-4 py-2.5 rounded-xl font-medium">
+                {{ scenario.title || "—" }}
+              </p>
+            </div>
+
+            <!-- Summary -->
+            <div id="field-summary">
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Tóm tắt <span
+                  class="text-red-500">*</span></label>
+              <textarea *ngIf="!isReadonly" [(ngModel)]="scenario.summary"
+                placeholder="Mô tả ngắn gọn về tình huống pháp lý..." rows="3" [class]="
+                  'w-full px-4 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent resize-none transition-all ' +
+                  (validationErrors['summary']
+                    ? 'border-red-400'
+                    : 'border-gray-200')
+                "></textarea>
+              <p *ngIf="validationErrors['summary'] && !isReadonly" class="text-xs text-red-500 mt-1">
+                {{ validationErrors["summary"] }}
+              </p>
+              <p *ngIf="isReadonly" class="text-sm text-gray-900 bg-gray-50 px-4 py-2.5 rounded-xl leading-relaxed">
+                {{ scenario.summary || "—" }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Section 2: Situation Description -->
+          <div id="field-situationDescription" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <div class="flex items-center gap-3 mb-6">
+              <div class="p-2 bg-blue-50 rounded-lg">
+                <lucide-icon name="book-open" class="w-5 h-5 text-blue-600"></lucide-icon>
+              </div>
+              <h2 class="text-lg font-semibold text-gray-900">
+                Mô tả tình huống <span class="text-red-500">*</span>
+              </h2>
+            </div>
+
+            <editor *ngIf="!isReadonly" [(ngModel)]="scenario.situationDescription" [init]="{
+                base_url: '/tinymce',
+                suffix: '.min',
+                plugins: 'lists link table wordcount autoresize',
+                toolbar: 'undo redo | bold italic underline strikethrough | bullist numlist | link table | removeformat',
+                menubar: false,
+                branding: false,
+                elementpath: false,
+                min_height: 200,
+                autoresize_bottom_margin: 16,
+                placeholder: 'Mô tả chi tiết tình huống thực tế xảy ra, bao gồm các bên liên quan, hoàn cảnh, sự kiện...',
+                content_style: 'body { font-family: Inter, sans-serif; font-size: 14px; }'
+              }"></editor>
+            <p *ngIf="validationErrors['situationDescription'] && !isReadonly" class="text-xs text-red-500 mt-1">
+              {{ validationErrors["situationDescription"] }}
+            </p>
+            <div *ngIf="isReadonly"
+              class="text-sm text-gray-800 bg-blue-50 px-5 py-4 rounded-xl leading-relaxed border border-blue-100">
+              <div
+                class="[&_ul]:pl-5 [&_ul]:ml-0 [&_ul]:list-outside [&_li]:ml-0 [&_[style*='padding-left']]:!pl-5 [&_ul]:max-w-full [&_ul]:overflow-visible text-gray-700 leading-relaxed text-justify"
+                [innerHTML]="scenario.situationDescription"></div>
+            </div>
+          </div>
+
+          <!-- Section 3: Legal Question -->
+          <div id="field-legalQuestion" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <div class="flex items-center gap-3 mb-6">
+              <div class="p-2 bg-indigo-50 rounded-lg">
+                <lucide-icon name="message-square" class="w-5 h-5 text-indigo-600"></lucide-icon>
+              </div>
+              <h2 class="text-lg font-semibold text-gray-900">
+                Câu hỏi pháp lý <span class="text-red-500">*</span>
+              </h2>
+            </div>
+
+            <textarea *ngIf="!isReadonly" [(ngModel)]="scenario.legalQuestion"
+              placeholder="Nêu câu hỏi pháp lý chính cần giải đáp trong tình huống này..." rows="3" [class]="
+                'w-full px-4 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent resize-none transition-all ' +
+                (validationErrors['legalQuestion']
+                  ? 'border-red-400'
+                  : 'border-gray-200')
+              "></textarea>
+            <p *ngIf="validationErrors['legalQuestion'] && !isReadonly" class="text-xs text-red-500 mt-1">
+              {{ validationErrors["legalQuestion"] }}
+            </p>
+            <div *ngIf="isReadonly"
+              class="text-sm text-indigo-900 bg-indigo-50 px-5 py-4 rounded-xl leading-relaxed border border-indigo-100 italic font-medium">
+              <div
+                class="[&_ul]:pl-5 [&_ul]:ml-0 [&_ul]:list-outside [&_li]:ml-0 [&_[style*='padding-left']]:!pl-5 [&_ul]:max-w-full [&_ul]:overflow-visible text-gray-700 leading-relaxed text-justify"
+                [innerHTML]="scenario.legalQuestion"></div>
+            </div>
+          </div>
+
+          <!-- Section 4: Legal Analysis -->
+          <div id="field-legalAnalysis" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <div class="flex items-center gap-3 mb-6">
+              <div class="p-2 bg-violet-50 rounded-lg">
+                <lucide-icon name="scale" class="w-5 h-5 text-violet-600"></lucide-icon>
+              </div>
+              <h2 class="text-lg font-semibold text-gray-900">
+                Phân tích pháp lý <span class="text-red-500">*</span>
+              </h2>
+            </div>
+
+            <editor *ngIf="!isReadonly" [(ngModel)]="scenario.legalAnalysis" [init]="{
+                base_url: '/tinymce',
+                suffix: '.min',
+                plugins: 'lists link table wordcount autoresize',
+                toolbar: 'undo redo | bold italic underline strikethrough | bullist numlist | link table | removeformat',
+                menubar: false,
+                branding: false,
+                elementpath: false,
+                min_height: 250,
+                autoresize_bottom_margin: 16,
+                placeholder: 'Phân tích chi tiết các căn cứ pháp lý, điều luật áp dụng, tiền lệ tham khảo...',
+                content_style: 'body { font-family: Inter, sans-serif; font-size: 14px; }'
+              }"></editor>
+            <p *ngIf="validationErrors['legalAnalysis'] && !isReadonly" class="text-xs text-red-500 mt-1">
+              {{ validationErrors["legalAnalysis"] }}
+            </p>
+            <div *ngIf="isReadonly"
+              class="text-sm text-gray-800 bg-gradient-to-br from-white to-violet-50 px-5 py-4 rounded-xl leading-relaxed border border-violet-100">
+              <div
+                class="[&_ul]:pl-5 [&_ul]:ml-0 [&_ul]:list-outside [&_li]:ml-0 [&_[style*='padding-left']]:!pl-5 [&_ul]:max-w-full [&_ul]:overflow-visible text-gray-700 leading-relaxed text-justify"
+                [innerHTML]="scenario.legalAnalysis"></div>
+            </div>
+          </div>
+
+          <!-- Section 5: Answer / Conclusion -->
+          <div id="field-answer" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <div class="flex items-center gap-3 mb-6">
+              <div class="p-2 bg-green-50 rounded-lg">
+                <lucide-icon name="check-circle" class="w-5 h-5 text-green-600"></lucide-icon>
+              </div>
+              <h2 class="text-lg font-semibold text-gray-900">
+                Kết luận <span class="text-red-500">*</span>
+              </h2>
+            </div>
+
+            <editor *ngIf="!isReadonly" [(ngModel)]="scenario.answer" [init]="{
+                base_url: '/tinymce',
+                suffix: '.min',
+                plugins: 'lists link table wordcount autoresize',
+                toolbar: 'undo redo | bold italic underline strikethrough | bullist numlist | link table | removeformat',
+                menubar: false,
+                branding: false,
+                elementpath: false,
+                min_height: 200,
+                autoresize_bottom_margin: 16,
+                placeholder: 'Đưa ra kết luận, câu trả lời cho câu hỏi pháp lý và khuyến nghị...',
+                content_style: 'body { font-family: Inter, sans-serif; font-size: 14px; }'
+              }"></editor>
+            <p *ngIf="validationErrors['answer'] && !isReadonly" class="text-xs text-red-500 mt-1">
+              {{ validationErrors["answer"] }}
+            </p>
+            <div *ngIf="isReadonly"
+              class="text-sm text-green-900 bg-gradient-to-br from-green-50 to-emerald-50 px-5 py-4 rounded-xl leading-relaxed border-2 border-green-200 font-medium">
+              <div
+                class="[&_ul]:pl-5 [&_ul]:ml-0 [&_ul]:list-outside [&_li]:ml-0 [&_[style*='padding-left']]:!pl-5 [&_ul]:max-w-full [&_ul]:overflow-visible text-gray-700 leading-relaxed text-justify"
+                [innerHTML]="scenario.answer"></div>
+            </div>
+          </div>
+
+          <!-- Step 1 Navigation (only in create/edit mode) -->
+          <div *ngIf="!isReadonly && currentStep === 1"
+            class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <div class="flex items-center justify-between">
+              <button (click)="onCancel()"
+                class="flex items-center gap-2 px-6 py-2.5 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer text-sm font-medium">
+                <lucide-icon name="x" class="w-4 h-4"></lucide-icon>
+                Huỷ
+              </button>
+              <div class="flex items-center gap-3">
+                <button *ngIf="mode === 'create' && !createdScenarioId" (click)="onSaveDraft()"
+                  [disabled]="createLoading"
+                  class="flex items-center gap-2 px-6 py-2.5 border border-teal-200 text-teal-700 bg-teal-50 rounded-xl hover:bg-teal-100 transition-colors cursor-pointer text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                  <lucide-icon name="save" class="w-4 h-4"></lucide-icon>
+                  {{ createLoading ? "Đang lưu..." : "Lưu nháp" }}
+                </button>
+                <button *ngIf="mode === 'edit'" (click)="onSaveChanges()" [disabled]="editLoading"
+                  class="flex items-center gap-2 px-6 py-2.5 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-colors cursor-pointer text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                  <lucide-icon name="save" class="w-4 h-4"></lucide-icon>
+                  {{ editLoading ? "Đang lưu..." : "Lưu thay đổi" }}
+                </button>
+                <button (click)="nextStep()" [disabled]="createLoading || editLoading"
+                  class="flex items-center gap-2 px-6 py-2.5 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-colors cursor-pointer text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                  Tiếp theo
+                  <lucide-icon name="arrow-right" class="w-4 h-4"></lucide-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- End of Step 1 container -->
+
+        <!-- ==================== STEP 2: Luật liên quan ==================== -->
+        <div *ngIf="currentStep === 2 || isReadonly" class="space-y-6">
+          <!-- Section 6: Related Laws -->
+          <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <div class="flex items-center justify-between mb-6">
+              <div class="flex items-center gap-3">
+                <div class="p-2 bg-amber-50 rounded-lg">
+                  <lucide-icon name="tag" class="w-5 h-5 text-amber-600"></lucide-icon>
+                </div>
+                <h2 class="text-lg font-semibold text-gray-900">
+                  Luật liên quan
+                </h2>
+              </div>
+              <span class="text-sm text-gray-400">{{ addedReferences.length }} văn bản</span>
+            </div>
+
+            <!-- List of added references -->
+            <div *ngIf="addedReferences.length > 0" class="space-y-2 mb-4">
+              <div *ngFor="let ref of addedReferences; let i = index"
+                class="flex items-center justify-between px-4 py-3 rounded-xl border transition-colors"
+                [class.bg-teal-50]="editingReferenceIndex === i && !isReadonly"
+                [class.border-teal-300]="editingReferenceIndex === i && !isReadonly"
+                [class.ring-1]="editingReferenceIndex === i && !isReadonly"
+                [class.ring-teal-200]="editingReferenceIndex === i && !isReadonly"
+                [class.bg-gray-50]="editingReferenceIndex !== i || isReadonly"
+                [class.border-gray-100]="editingReferenceIndex !== i || isReadonly"
+                [class.hover:border-teal-300]="!isReadonly" [class.hover:border-blue-300]="isReadonly"
+                [class.hover:bg-blue-50]="isReadonly" [class.cursor-pointer]="true"
+                (click)="isReadonly ? viewLawDetail(ref) : selectReferenceForEdit(i)">
+                <div class="flex items-center gap-3">
+                  <span *ngIf="editingReferenceIndex === i && !isReadonly"
+                    class="text-xs font-medium text-teal-600 bg-teal-100 px-2 py-0.5 rounded-md">
+                    Đang sửa
+                  </span>
+                  <span
+                    class="text-xs font-medium text-gray-500 bg-white px-2.5 py-1 rounded-lg border border-gray-200">
+                    {{ getReferenceTypeLabel(ref.type) }}
+                  </span>
+                  <span class="text-sm text-gray-900">{{ ref.displayText }}</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <lucide-icon *ngIf="isReadonly" name="external-link" class="w-4 h-4 text-blue-600"></lucide-icon>
+                  <button *ngIf="!isReadonly" (click)="selectReferenceForEdit(i); $event.stopPropagation()"
+                    class="p-1.5 text-gray-400 hover:text-teal-600 hover:bg-teal-50 rounded-lg transition-colors cursor-pointer"
+                    title="Chỉnh sửa">
+                    <lucide-icon name="edit-2" class="w-4 h-4"></lucide-icon>
+                  </button>
+                  <button *ngIf="!isReadonly" (click)="removeRelatedLaw(i); $event.stopPropagation()"
+                    class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                    title="Xoá">
+                    <lucide-icon name="trash-2" class="w-4 h-4"></lucide-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Empty state -->
+            <div *ngIf="addedReferences.length === 0 && isReadonly"
+              class="text-sm text-gray-400 italic py-6 text-center bg-gray-50 rounded-xl">
+              Chưa có văn bản pháp luật liên quan nào được thêm.
+            </div>
+
+            <!-- Cascading dropdown: Add/Edit legal reference -->
+            <div *ngIf="!isReadonly" class="border-t border-gray-100 pt-4" [class.mt-2]="addedReferences.length === 0">
+              <div class="flex items-center justify-between mb-4">
+                <p class="text-sm font-medium text-gray-700">
+                  {{ referenceFormMode === 'edit' ? 'Chỉnh sửa luật liên quan' : 'Thêm văn bản pháp luật liên quan' }}
+                </p>
+                <button *ngIf="referenceFormMode === 'edit'" (click)="startNewReference()"
+                  class="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-teal-600 bg-teal-50 rounded-lg hover:bg-teal-100 transition-colors cursor-pointer border border-teal-200">
+                  <lucide-icon name="plus" class="w-3.5 h-3.5"></lucide-icon>
+                  Thêm mới
+                </button>
+              </div>
+
+              <!-- Loading overlay for edit mode -->
+              <div *ngIf="referenceFormLoading" class="flex items-center justify-center py-8">
+                <div class="flex items-center gap-3 text-gray-500">
+                  <svg class="animate-spin h-5 w-5 text-teal-600" xmlns="http://www.w3.org/2000/svg" fill="none"
+                    viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                    </path>
+                  </svg>
+                  <span class="text-sm">Đang tải dữ liệu...</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4" [hidden]="referenceFormLoading">
+                <!-- 1. Văn bản -->
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-gray-600">Văn bản <span class="text-red-500">*</span></label>
+                  <app-custom-dropdown [items]="documentDropdownItems" [selected]="selectedDocumentLabel"
+                    widthClass="w-full" [searchable]="true" placeholder="Chọn văn bản"
+                    (selectedChange)="onDocumentSelect($event)">
+                  </app-custom-dropdown>
+                  <span *ngIf="documentsLoading" class="text-xs text-gray-400">Đang tải...</span>
+                </div>
+
+                <!-- Chọn nhanh Điều (shortcut: chọn Điều trực tiếp từ văn bản) -->
+                <div class="flex flex-col gap-1.5" *ngIf="selectedDocument && articleByDocumentList.length > 0">
+                  <label class="text-sm font-medium text-gray-600">
+                    Điều
+                    <span class="text-indigo-500 text-xs font-normal">(chọn nhanh)</span>
+                  </label>
+                  <app-custom-dropdown [items]="articleByDocumentDropdownItems" [selected]="
+                      isShortcutArticleSelection ? selectedArticleLabel : null
+                    " widthClass="w-full" [searchable]="true" placeholder="Chọn điều trực tiếp từ văn bản"
+                    (selectedChange)="onArticleByDocumentSelect($event)">
+                  </app-custom-dropdown>
+                  <span *ngIf="articlesByDocLoading" class="text-xs text-gray-400">Đang tải...</span>
+                  <span *ngIf="!articlesByDocLoading" class="text-xs text-gray-400 italic">Hoặc chọn theo Chương → Mục →
+                    Điều bên dưới</span>
+                </div>
+                <!-- Khoản (shortcut: sau khi chọn Điều trực tiếp từ văn bản) -->
+                <div class="flex flex-col gap-1.5" *ngIf="isShortcutArticleSelection && selectedArticle">
+                  <label class="text-sm font-medium text-gray-600">Khoản <span class="text-gray-400 text-xs">(tuỳ
+                      chọn)</span></label>
+                  <app-custom-dropdown [items]="clauseDropdownItems" [selected]="selectedClauseLabel"
+                    widthClass="w-full" [searchable]="true" placeholder="Chọn khoản"
+                    (selectedChange)="onClauseSelect($event)" [class.opacity-50]="clausesLoading"
+                    [class.pointer-events-none]="clausesLoading">
+                  </app-custom-dropdown>
+                  <span *ngIf="clausesLoading" class="text-xs text-gray-400">Đang tải...</span>
+                  <span *ngIf="!clausesLoading && clauseList.length === 0" class="text-xs text-gray-400 italic">Không có
+                    khoản nào</span>
+                </div>
+              </div>
+
+              <!-- Divider between shortcut and traditional -->
+              <div [hidden]="referenceFormLoading" *ngIf="
+                  selectedDocument &&
+                  articleByDocumentList.length > 0 &&
+                  !isShortcutArticleSelection && !isdummyChapter
+                " class="relative my-5">
+                <div class="absolute inset-0 flex items-center">
+                  <div class="w-full border-t border-gray-200"></div>
+                </div>
+                <div class="relative flex justify-center">
+                  <span class="bg-white px-3 text-xs text-gray-400 font-medium uppercase tracking-wide">Hoặc chọn chi
+                    tiết theo cấp</span>
+                </div>
+              </div>
+
+              <!-- Traditional cascading flow (hidden when shortcut article is selected) -->
+              <div [hidden]="referenceFormLoading" *ngIf="!isShortcutArticleSelection && !isdummyChapter"
+                class="grid grid-cols-1 md:grid-cols-2 gap-4" [class.mt-4]="
+                  !selectedDocument || articleByDocumentList.length === 0
+                ">
+                <!-- 2. Chương -->
+                <div class="flex flex-col gap-1.5"
+>
+                  <label class="text-sm font-medium text-gray-600">Chương <span class="text-red-500">*</span></label>
+                  <app-custom-dropdown [items]="chapterDropdownItems" [selected]="selectedChapterLabel"
+                    widthClass="w-full" [searchable]="true" placeholder="Chọn chương"
+                    (selectedChange)="onChapterSelect($event)" [class.opacity-50]="!selectedDocument"
+                    [class.pointer-events-none]="!selectedDocument">
+                  </app-custom-dropdown>
+                  <span *ngIf="chaptersLoading" class="text-xs text-gray-400">Đang tải...</span>
+                  <span *ngIf="!selectedDocument && !chaptersLoading" class="text-xs text-gray-400 italic">Chọn văn bản
+                    trước</span>
+                </div>
+
+                <!-- 3. Mục -->
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-gray-600">Mục <span class="text-red-500">*</span></label>
+                  <app-custom-dropdown [items]="sectionDropdownItems" [selected]="selectedSectionLabel"
+                    widthClass="w-full" [searchable]="true" placeholder="Chọn mục"
+                    (selectedChange)="onSectionSelect($event)" [class.opacity-50]="!selectedChapter"
+                    [class.pointer-events-none]="!selectedChapter">
+                  </app-custom-dropdown>
+                  <span *ngIf="sectionsLoading" class="text-xs text-gray-400">Đang tải...</span>
+                  <span *ngIf="!selectedChapter && !sectionsLoading" class="text-xs text-gray-400 italic">Chọn chương
+                    trước</span>
+                </div>
+
+                <!-- 4. Điều -->
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-gray-600">Điều <span class="text-red-500">*</span></label>
+                  <app-custom-dropdown [items]="articleDropdownItems" [selected]="
+                      !isShortcutArticleSelection ? selectedArticleLabel : null
+                    " widthClass="w-full" [searchable]="true" placeholder="Chọn điều"
+                    (selectedChange)="onArticleSelect($event)"
+                    [class.opacity-50]="sectionList.length > 0 && !selectedSection"
+                    [class.pointer-events-none]="sectionList.length > 0 && !selectedSection">
+                  </app-custom-dropdown>
+                  <span *ngIf="articlesLoading" class="text-xs text-gray-400">Đang tải...</span>
+                  <span *ngIf="sectionList.length > 0 && !selectedSection && !articlesLoading" class="text-xs text-gray-400 italic">Chọn mục
+                    trước</span>
+                </div>
+
+                <!-- 5. Khoản (tuỳ chọn) -->
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-sm font-medium text-gray-600">Khoản
+                    <span class="text-gray-400 text-xs">(tuỳ chọn)</span></label>
+                  <app-custom-dropdown [items]="clauseDropdownItems" [selected]="selectedClauseLabel"
+                    widthClass="w-full" [searchable]="true" placeholder="Chọn khoản"
+                    (selectedChange)="onClauseSelect($event)" [class.opacity-50]="!selectedArticle"
+                    [class.pointer-events-none]="!selectedArticle">
+                  </app-custom-dropdown>
+                  <span *ngIf="clausesLoading" class="text-xs text-gray-400">Đang tải...</span>
+                  <span *ngIf="!selectedArticle && !clausesLoading" class="text-xs text-gray-400 italic">Chọn điều
+                    trước</span>
+                </div>
+              </div>
+
+              <!-- Preview & Add/Update button -->
+              <div class="mt-4 flex flex-col sm:flex-row items-start sm:items-center gap-3"
+                [hidden]="referenceFormLoading">
+                <div *ngIf="selectedDocument"
+                  class="flex-1 text-sm text-gray-600 bg-gray-50 px-4 py-2.5 rounded-xl border border-gray-100 truncate">
+                  <span class="font-medium text-gray-700">Xem trước: </span>{{ currentDisplayText }}
+                </div>
+                <div class="flex items-center gap-2">
+                  <button *ngIf="referenceFormMode === 'edit'" (click)="startNewReference()"
+                    class="flex items-center gap-2 px-4 py-2.5 border border-gray-200 text-gray-600 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer text-sm font-medium whitespace-nowrap">
+                    <lucide-icon name="x" class="w-4 h-4"></lucide-icon>
+                    Huỷ
+                  </button>
+                  <button (click)="addLegalReference()" [disabled]="!canAddReference || referenceLoading"
+                    class="flex items-center gap-2 px-5 py-2.5 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer text-sm font-medium whitespace-nowrap">
+                    <lucide-icon [name]="referenceFormMode === 'edit' ? 'save' : 'plus'" class="w-4 h-4"></lucide-icon>
+                    {{ referenceLoading ? 'Đang xử lý...' : (referenceFormMode === 'edit' ? 'Cập nhật' : 'Thêm') }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Actions -->
+          <!-- Create mode actions -->
+          <div *ngIf="mode === 'create'" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <button (click)="prevStep()"
+                class="flex items-center gap-2 px-6 py-2.5 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer text-sm font-medium order-2 sm:order-1">
+                <lucide-icon name="arrow-left" class="w-4 h-4"></lucide-icon>
+                Quay lại
+              </button>
+              <div class="flex items-center gap-3 order-1 sm:order-2">
+                <button (click)="onFinish()"
+                  class="flex items-center gap-2 px-6 py-2.5 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-colors cursor-pointer text-sm font-medium">
+                  <lucide-icon name="check-circle" class="w-4 h-4"></lucide-icon>
+                  Hoàn thành
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edit mode actions -->
+          <div *ngIf="mode === 'edit'" class="space-y-3">
+            <!-- Annotation: remind user to save -->
+            <div class="flex items-start gap-3 px-4 py-3 bg-amber-50 border border-amber-200 rounded-xl">
+              <lucide-icon name="alert-circle" class="w-5 h-5 text-amber-500 mt-0.5 shrink-0"></lucide-icon>
+              <p class="text-sm text-amber-700 leading-relaxed">
+                Hãy bấm <span class="font-semibold">Lưu thay đổi</span> để cập nhật danh sách luật liên quan trước khi
+                hoàn thành. Nếu không lưu, các chỉnh sửa của bạn sẽ không được ghi nhận.
+              </p>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+              <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <button (click)="prevStep()"
+                  class="flex items-center gap-2 px-6 py-2.5 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer text-sm font-medium order-2 sm:order-1">
+                  <lucide-icon name="arrow-left" class="w-4 h-4"></lucide-icon>
+                  Quay lại
+                </button>
+                <div class="flex items-center gap-3 order-1 sm:order-2">
+                  <button (click)="onSaveReferenceChanges()" [disabled]="referenceLoading"
+                    class="flex items-center gap-2 px-6 py-2.5 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-colors cursor-pointer text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                    <lucide-icon name="save" class="w-4 h-4"></lucide-icon>
+                    {{ referenceLoading ? "Đang lưu..." : "Lưu thay đổi" }}
+                  </button>
+                  <button (click)="onFinish()"
+                    class="flex items-center gap-2 px-6 py-2.5 border border-teal-600 text-teal-600 rounded-xl hover:bg-teal-50 transition-colors cursor-pointer text-sm font-medium">
+                    <lucide-icon name="check-circle" class="w-4 h-4"></lucide-icon>
+                    Hoàn thành
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- End of Step 2 container -->
+
+        <!-- View mode footer -->
+        <div *ngIf="mode === 'view'" class="flex items-center justify-between pb-4">
+          <button (click)="goBack()"
+            class="flex items-center gap-2 px-6 py-2.5 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer text-sm font-medium">
+            <lucide-icon name="arrow-left" class="w-4 h-4"></lucide-icon>
+            Quay lại danh sách
+          </button>
+          <button (click)="toggleEdit()"
+            class="flex items-center gap-2 px-6 py-2.5 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-colors cursor-pointer text-sm font-medium">
+            <lucide-icon name="edit-2" class="w-4 h-4"></lucide-icon>
+            Chỉnh sửa
+          </button>
+        </div>
+      </div>
+
+    </ng-container>
+  </main>
+
+  <!-- Confirmation Popup: Unsaved reference changes before finishing -->
+  <div *ngIf="showFinishConfirm" class="fixed inset-0 z-50 flex items-center justify-center">
+    <!-- Backdrop -->
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" (click)="onCancelFinish()"></div>
+    <!-- Dialog -->
+    <div
+      class="relative bg-white rounded-2xl shadow-2xl border border-gray-100 p-8 max-w-lg w-full mx-4 animate-in fade-in zoom-in">
+      <div class="flex flex-col items-center text-center">
+        <div class="p-3 bg-amber-50 rounded-full mb-4">
+          <lucide-icon name="alert-circle" class="w-8 h-8 text-amber-500"></lucide-icon>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-2">
+          Bạn có thay đổi chưa được lưu
+        </h3>
+        <p class="text-sm text-gray-500 mb-6 leading-relaxed">
+          Nếu thoát mà không lưu, dữ liệu chỉnh sửa luật liên quan của bạn có thể sẽ bị mất. Bạn muốn lưu thay đổi hay
+          thoát?
+        </p>
+        <div class="flex items-stretch gap-3 w-full">
+          <button (click)="onCancelFinish()"
+            class="flex-1 flex items-center justify-center px-5 py-2.5 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer text-sm font-medium">
+            Ở lại
+          </button>
+          <button (click)="onConfirmFinishWithoutSaving()"
+            class="flex-1 flex items-center justify-center px-5 py-2.5 border border-red-200 text-red-600 rounded-xl hover:bg-red-50 transition-colors cursor-pointer text-sm font-medium">
+            Thoát không lưu
+          </button>
+          <button (click)="onConfirmFinishWithSaving()" [disabled]="referenceLoading"
+            class="flex-1 flex items-center justify-center gap-2 px-5 py-2.5 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-colors cursor-pointer text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+            <lucide-icon name="save" class="w-4 h-4"></lucide-icon>
+            Lưu & Thoát
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Popup: Save Draft trước khi sang Step 2 -->
+  <div *ngIf="showSaveDraftConfirm" class="fixed inset-0 z-50 flex items-center justify-center">
+    <!-- Backdrop -->
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" (click)="onCancelSaveDraft()"></div>
+    <!-- Dialog -->
+    <div
+      class="relative bg-white rounded-2xl shadow-2xl border border-gray-100 p-8 max-w-md w-full mx-4 animate-in fade-in zoom-in">
+      <div class="flex flex-col items-center text-center">
+        <div class="p-3 bg-amber-50 rounded-full mb-4">
+          <lucide-icon name="alert-circle" class="w-8 h-8 text-amber-500"></lucide-icon>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-2">
+          Lưu tình huống trước khi tiếp tục?
+        </h3>
+        <p class="text-sm text-gray-500 mb-6 leading-relaxed">
+          Để thêm luật liên quan ở bước tiếp theo, tình huống cần được lưu nháp
+          trước. Bạn có chắc chắn muốn tạo tình huống này không?
+        </p>
+        <div class="flex items-center gap-3 w-full">
+          <button (click)="onCancelSaveDraft()"
+            class="flex-1 px-5 py-2.5 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer text-sm font-medium">
+            Huỷ
+          </button>
+          <button (click)="onConfirmSaveDraft()" [disabled]="createLoading"
+            class="flex-1 flex items-center justify-center gap-2 px-5 py-2.5 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-colors cursor-pointer text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+            <lucide-icon name="save" class="w-4 h-4"></lucide-icon>
+            {{ createLoading ? "Đang lưu..." : "Đồng ý, lưu nháp" }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-footer></app-footer>
+</div>

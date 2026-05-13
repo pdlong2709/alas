@@ -1,0 +1,180 @@
+<div class="min-h-screen bg-gradient-to-b from-slate-50 via-white to-cyan-50/40">
+	<main class="pb-8 mb-8">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+			<div class="bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 rounded-3xl shadow-2xl overflow-hidden relative mb-6">
+				<div class="absolute inset-0 opacity-10">
+					<div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+					<div class="absolute -bottom-24 -left-24 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+				</div>
+
+				<div class="relative p-6 md:p-8">
+					<div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+						<div>
+							<h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white">Chi Tiết Án Lệ</h1>
+							<p class="text-sm text-cyan-50 mt-1.5">Theo dõi và chỉnh sửa thông tin án lệ.</p>
+						</div>
+
+						<div class="flex flex-wrap items-center gap-2">
+							<button
+								type="button"
+								(click)="goBack()"
+								class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-white rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
+							>
+								<lucide-icon name="arrow-left" class="w-4 h-4"></lucide-icon>
+								Quay lại
+							</button>
+
+							@if(precedent?.precedentStatus === 'DRAFT'){
+                                <button
+                                    *ngIf="isReadonly"
+                                    type="button"
+                                    (click)="startEdit()"
+                                    [disabled]="loading"
+                                    class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-white bg-slate-900/85 rounded-xl hover:bg-slate-900 transition-colors cursor-pointer disabled:opacity-60"
+                                >
+                                    <lucide-icon name="edit-3" class="w-4 h-4"></lucide-icon>
+                                    Chỉnh sửa
+                                </button>
+                            }
+
+							<ng-container *ngIf="!isReadonly">
+								<button
+									type="button"
+									(click)="cancelEdit()"
+									class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-white rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
+								>
+									Hủy
+								</button>
+								<button
+									type="button"
+									(click)="saveChanges()"
+									[disabled]="saving"
+									class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-white bg-emerald-600 rounded-xl hover:bg-emerald-700 transition-colors cursor-pointer disabled:opacity-60"
+								>
+									<lucide-icon name="save" class="w-4 h-4"></lucide-icon>
+									{{ saving ? 'Đang lưu...' : 'Lưu thay đổi' }}
+								</button>
+							</ng-container>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div *ngIf="loading" class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 text-slate-600">
+				Đang tải dữ liệu án lệ...
+			</div>
+
+			<form *ngIf="!loading" [formGroup]="precedentForm" class="grid grid-cols-1 xl:grid-cols-12 gap-6" novalidate>
+				<section class="xl:col-span-8 space-y-6">
+					<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+						<h2 class="text-base font-semibold text-slate-900 mb-5">Thông tin chung</h2>
+						<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+							<div>
+								<label class="block text-sm font-medium text-slate-700 mb-1.5">Mã án lệ <span class="text-rose-500">*</span></label>
+								<input type="text" formControlName="precedentNumber" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" [ngClass]="isControlDisable('precedentNumber') ? 'bg-gray-100' : ''" />
+								<p *ngIf="formErrors['precedentNumber']" class="text-xs text-rose-500 mt-1">{{ formErrors['precedentNumber'] }}</p>
+							</div>
+
+							<div>
+								<label class="block text-sm font-medium text-slate-700 mb-1.5">Cấp tòa <span class="text-rose-500">*</span></label>
+                                <app-custom-dropdown
+                                    [items]="courtLevels"
+                                    [selected]="selectedCourtLevel"
+									[disabled]="isControlDisable('courtLevel')"
+                                    [widthClass]="'w-full'"
+                                    (selectedChange)="onCourtLevelChange($event)"
+                                ></app-custom-dropdown>
+								<p *ngIf="formErrors['courtLevel']" class="text-xs text-rose-500 mt-1">{{ formErrors['courtLevel'] }}</p>
+							</div>
+
+							<div class="md:col-span-2">
+								<label class="block text-sm font-medium text-slate-700 mb-1.5">Tiêu đề <span class="text-rose-500">*</span></label>
+								<input type="text" formControlName="title" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" [ngClass]="isControlDisable('title') ? 'bg-gray-100' : ''" />
+								<p *ngIf="formErrors['title']" class="text-xs text-rose-500 mt-1">{{ formErrors['title'] }}</p>
+							</div>
+
+							<div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-slate-700 mb-1.5">
+                                    Tóm tắt <span class="text-rose-500">*</span>
+                                </label>
+
+                                <editor formControlName="summary" [init]="editorInit"
+                                    [ngClass]="isControlDisable('summary') ? 'bg-gray-100 rounded-xl' : ''">
+                                </editor>
+
+                                <p *ngIf="formErrors['summary']" class="text-xs text-rose-500 mt-1">
+                                    {{ formErrors['summary'] }}
+                                </p>
+                            </div>
+
+							<div>
+								<label class="block text-sm font-medium text-slate-700 mb-1.5">Số công bố <span class="text-rose-500">*</span></label>
+								<input type="text" formControlName="announcementNumber" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" [ngClass]="isControlDisable('announcementNumber') ? 'bg-gray-100' : ''" />
+								<p *ngIf="formErrors['announcementNumber']" class="text-xs text-rose-500 mt-1">{{ formErrors['announcementNumber'] }}</p>
+							</div>
+
+							<div>
+								<label class="block text-sm font-medium text-slate-700 mb-1.5">Vụ án tham chiếu <span class="text-rose-500">*</span></label>
+								<input type="text" formControlName="caseReference" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" [ngClass]="isControlDisable('caseReference') ? 'bg-gray-100' : ''" />
+								<p *ngIf="formErrors['caseReference']" class="text-xs text-rose-500 mt-1">{{ formErrors['caseReference'] }}</p>
+							</div>
+
+							<div>
+								<label class="block text-sm font-medium text-slate-700 mb-1.5">Ngày phê duyệt <span class="text-rose-500">*</span></label>
+								<input type="date" formControlName="approvalDate" 
+								[max]="maxDateInput('approvalDate')"
+                                [min]="minDateInput('approvalDate')"
+								class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" [ngClass]="isControlDisable('approvalDate') ? 'bg-gray-100' : ''" />
+								<p *ngIf="formErrors['approvalDate']" class="text-xs text-rose-500 mt-1">{{ formErrors['approvalDate'] }}</p>
+							</div>
+
+							<div>
+								<label class="block text-sm font-medium text-slate-700 mb-1.5">Ngày công bố <span class="text-rose-500">*</span></label>
+								<input type="date"
+									[max]="maxDateInput('announcementDate')" 
+									[min]="minDateInput('announcementDate')"
+									 formControlName="announcementDate" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" [ngClass]="isControlDisable('announcementDate') ? 'bg-gray-100' : ''" />
+								<p *ngIf="formErrors['announcementDate']" class="text-xs text-rose-500 mt-1">{{ formErrors['announcementDate'] }}</p>
+							</div>
+
+							<div class="md:col-span-2">
+								<label class="block text-sm font-medium text-slate-700 mb-1.5">Vị trí nội dung <span class="text-rose-500">*</span></label>
+								<textarea formControlName="contentPosition" rows="3" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" [ngClass]="isControlDisable('contentPosition') ? 'bg-gray-100' : ''"></textarea>
+								<p *ngIf="formErrors['contentPosition']" class="text-xs text-rose-500 mt-1">{{ formErrors['contentPosition'] }}</p>
+							</div>
+
+							<div class="md:col-span-2">
+								<label class="block text-sm font-medium text-slate-700 mb-2">Căn cứ pháp lý <span class="text-rose-500">*</span></label>
+								<editor formControlName="legalProvisions" [init]="editorInit" [ngClass]="isControlDisable('legalProvisions') ? 'bg-gray-100 rounded-xl' : ''"></editor>
+								<p *ngIf="formErrors['legalProvisions']" class="text-xs text-rose-500 mt-1">{{ formErrors['legalProvisions'] }}</p>
+							</div>
+
+							<div class="md:col-span-2">
+								<label class="block text-sm font-medium text-slate-700 mb-1.5">Từ khóa</label>
+								<input type="text" formControlName="keywords" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" [ngClass]="isControlDisable('keywords') ? 'bg-gray-100' : ''" />
+							</div>
+						</div>
+					</div>
+
+					<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+						<label class="block text-sm font-medium text-slate-700 mb-2">Nội dung án lệ <span class="text-rose-500">*</span></label>
+						<editor formControlName="content" [init]="editorInit" [ngClass]="isControlDisable('content') ? 'bg-gray-100 rounded-xl' : ''"></editor>
+						<p *ngIf="formErrors['content']" class="text-xs text-rose-500 mt-1">{{ formErrors['content'] }}</p>
+					</div>
+
+					<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+						<label class="block text-sm font-medium text-slate-700 mb-2">Phân tích pháp lý <span class="text-rose-500">*</span></label>
+						<editor formControlName="legalAnalysis" [init]="editorInit" [ngClass]="isControlDisable('legalAnalysis') ? 'bg-gray-100 rounded-xl' : ''"></editor>
+						<p *ngIf="formErrors['legalAnalysis']" class="text-xs text-rose-500 mt-1">{{ formErrors['legalAnalysis'] }}</p>
+					</div>
+
+					<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+						<label class="block text-sm font-medium text-slate-700 mb-2">Nội dung phán quyết <span class="text-rose-500">*</span></label>
+						<editor formControlName="judgmentContent" [init]="editorInit" [ngClass]="isControlDisable('judgmentContent') ? 'bg-gray-100 rounded-xl' : ''"></editor>
+						<p *ngIf="formErrors['judgmentContent']" class="text-xs text-rose-500 mt-1">{{ formErrors['judgmentContent'] }}</p>
+					</div>
+				</section>
+			</form>
+		</div>
+	</main>
+</div>

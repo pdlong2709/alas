@@ -1,0 +1,26 @@
+<div class="column-chart" [class.column-chart--empty]="!hasData">
+  <div *ngIf="title" class="column-chart__title">{{ title }}</div>
+
+  <ng-container *ngIf="isBrowser; else ssrFallback">
+    <apx-chart
+      class="column-chart__chart"
+      [series]="chartOptions.series"
+      [chart]="chartOptions.chart"
+      [xaxis]="chartOptions.xaxis"
+      [yaxis]="chartOptions.yaxis"
+      [colors]="chartOptions.colors"
+      [responsive]="chartOptions.responsive"
+      [legend]="chartOptions.legend"
+      [dataLabels]="chartOptions.dataLabels"
+      [tooltip]="chartOptions.tooltip"
+      [plotOptions]="chartOptions.plotOptions"
+      [stroke]="chartOptions.stroke"
+      [grid]="chartOptions.grid"
+      [noData]="chartOptions.noData"
+    ></apx-chart>
+  </ng-container>
+
+  <ng-template #ssrFallback>
+    <div class="column-chart__fallback">{{ noDataText }}</div>
+  </ng-template>
+</div>

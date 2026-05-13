@@ -1,0 +1,58 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center">
+  <!-- Backdrop -->
+  <div class="absolute inset-0 bg-black/50" (click)="onBackdropClick()"></div>
+
+  <!-- Modal -->
+  <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6 animate-fade-in">
+    <!-- Icon -->
+    <div class="flex items-center justify-center w-14 h-14 rounded-full mx-auto mb-4"
+      [ngClass]="styles.iconBg">
+      <lucide-icon [name]="config.icon" class="w-7 h-7" [ngClass]="styles.iconColor"></lucide-icon>
+    </div>
+
+    <!-- Title -->
+    <h3 class="text-lg font-semibold text-gray-900 text-center mb-2">{{ config.title }}</h3>
+
+    <!-- Message -->
+    <p class="text-sm text-gray-500 text-center mb-6" [innerHTML]="config.message"></p>
+
+    <!-- Reason Input -->
+    <div *ngIf="config.requireReason" class="mb-6">
+      <label class="block text-sm font-medium text-gray-700 mb-1.5">
+        {{ config.reasonLabel || 'Lý do' }} <span class="text-red-500">*</span>
+      </label>
+      <textarea [(ngModel)]="reason" rows="3"
+        class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm text-gray-700 placeholder-gray-400
+               focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500
+               resize-none transition duration-200"
+        [placeholder]="config.reasonPlaceholder || 'Nhập lý do...'">
+      </textarea>
+      <p *ngIf="!reason.trim()" class="mt-1 text-xs text-red-500">
+        Vui lòng nhập {{ (config.reasonLabel || 'lý do').toLowerCase() }}.
+      </p>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-3">
+      <button (click)="onCancel()"
+        class="flex-1 px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors duration-200 cursor-pointer">
+        {{ config.cancelText || 'Huỷ bỏ' }}
+      </button>
+      <button (click)="onConfirm()" [disabled]="isConfirmDisabled"
+        [ngClass]="styles.confirmBg"
+        class="flex-1 px-4 py-2.5 text-sm font-medium text-white rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 cursor-pointer">
+        <span *ngIf="!config.isLoading">{{ config.confirmText }}</span>
+        <span *ngIf="config.isLoading" class="flex items-center justify-center gap-2">
+          <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+            viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+            </path>
+          </svg>
+          {{ config.loadingText || 'Đang xử lý...' }}
+        </span>
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,359 @@
+<!-- user-management.component.html -->
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50">
+
+  <!-- Loading State -->
+  <div *ngIf="filterLoading" class="py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <app-skeleton-page-header></app-skeleton-page-header>
+      <div class="mb-8">
+        <app-skeleton-stat-cards [count]="5" gridCols="grid-cols-2 lg:grid-cols-5"></app-skeleton-stat-cards>
+      </div>
+      <div class="mb-8">
+        <app-skeleton-filter-bar [filterCount]="3" gridCols="grid-cols-1 md:grid-cols-3"></app-skeleton-filter-bar>
+      </div>
+      <app-skeleton-table [columns]="8" [rows]="5"></app-skeleton-table>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <!-- <div *ngIf="error" class="py-32">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-md mx-auto">
+        <div class="relative mb-6">
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-20 h-20 bg-red-100 rounded-full blur-xl opacity-50"></div>
+          </div>
+          <div class="relative inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-red-100 to-red-50 rounded-2xl shadow-lg mb-4">
+            <i-lucide name="alert-circle" class="w-8 h-8 text-red-600"></i-lucide>
+          </div>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-900 mb-3">Đã xảy ra lỗi</h3>
+        <p class="text-gray-600 mb-8 leading-relaxed">{{ error }}</p>
+        <button (click)="refreshUsers()"
+          class="bg-gradient-to-r from-sky-600 to-cyan-600 text-white px-8 py-3 rounded-xl hover:shadow-lg transition-all duration-300 font-medium">
+          Thử lại
+        </button>
+      </div>
+    </div>
+  </div> -->
+
+  <!-- Main Content -->
+  <main class="pb-8 mb-8">
+    <!-- Page Header -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+      <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 rounded-3xl shadow-2xl overflow-hidden relative">
+        <div class="absolute inset-0 opacity-10">
+          <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+          <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+          <div class="absolute inset-0" style="background-image: radial-gradient(circle, rgba(255,255,255,0.15) 1px, transparent 1px); background-size: 30px 30px;"></div>
+        </div>
+
+        <div class="relative p-8 lg:p-10">
+          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+              <div class="p-3 bg-white/20 rounded-2xl backdrop-blur-sm">
+                <i-lucide name="users" class="w-8 h-8 text-white"></i-lucide>
+              </div>
+              <div class="text-white">
+                <h1 class="text-2xl lg:text-3xl font-bold">Quản lý người dùng</h1>
+                <p class="text-white/80 mt-1">Quản lý tài khoản, phân quyền và trạng thái người dùng trong hệ thống ALAS</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button (click)="goToHome()"
+                class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-white/20 hover:bg-white/20 transition-colors duration-200 text-white cursor-pointer">
+                <lucide-icon name="home" class="w-4 h-4"></lucide-icon>
+                <span class="text-sm font-medium">Trang chủ</span>
+              </button>
+              <button (click)="refreshUsers()"
+                class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-white/20 hover:bg-white/20 transition-all duration-300 text-white cursor-pointer hover:shadow-lg">
+                <i-lucide name="refresh-cw" class="w-4 h-4"></i-lucide>
+                <span class="text-sm font-medium">Làm mới</span>
+              </button>
+              <button (click)="createAccount()"
+                class="flex items-center gap-2 bg-white text-teal-700 px-5 py-2.5 rounded-xl hover:shadow-lg transition-all duration-200 font-medium cursor-pointer">
+                <lucide-icon name="plus" class="w-4 h-4"></lucide-icon>
+                <span class="text-sm">Tạo tài khoản</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Summary -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl hover:shadow-indigo-100/50 transition-all duration-300 hover:-translate-y-1">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-11 h-11 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200">
+              <i-lucide name="database" class="w-5 h-5 text-white"></i-lucide>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+              Tổng
+            </span>
+          </div>
+          <p class="text-2xl font-bold text-gray-900">{{ getUserStatistic('totalAccounts') }}</p>
+          <p class="mt-1.5 text-xs text-gray-400">Tổng số tài khoản trong hệ thống</p>
+        </div>
+
+        <div class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl hover:shadow-blue-100/50 transition-all duration-300 hover:-translate-y-1">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-11 h-11 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-200">
+              <i-lucide name="users" class="w-5 h-5 text-white"></i-lucide>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+              Người dùng
+            </span>
+          </div>
+          <p class="text-2xl font-bold text-gray-900">{{ getUserStatistic('totalUsers') }}</p>
+          <p class="mt-1.5 text-xs text-gray-400">Người dùng thông thường</p>
+        </div>
+
+        <div class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl hover:shadow-amber-100/50 transition-all duration-300 hover:-translate-y-1">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-11 h-11 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center shadow-lg shadow-amber-200">
+              <i-lucide name="shield-check" class="w-5 h-5 text-white"></i-lucide>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+              Chuyên gia
+            </span>
+          </div>
+          <p class="text-2xl font-bold text-gray-900">{{ getUserStatistic('totalExperts') }}</p>
+          <p class="mt-1.5 text-xs text-gray-400">Tài khoản chuyên gia</p>
+        </div>
+
+        <div class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl hover:shadow-green-100/50 transition-all duration-300 hover:-translate-y-1">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-11 h-11 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg shadow-green-200">
+              <i-lucide name="user-check" class="w-5 h-5 text-white"></i-lucide>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-green-50 text-green-700 border border-green-200">
+              Hoạt động
+            </span>
+          </div>
+          <p class="text-2xl font-bold text-gray-900">{{ getUserStatistic('activeAccounts') }}</p>
+          <p class="mt-1.5 text-xs text-gray-400">Tài khoản đang hoạt động</p>
+        </div>
+
+        <div class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl hover:shadow-red-100/50 transition-all duration-300 hover:-translate-y-1">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-11 h-11 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-red-200">
+              <i-lucide name="user-x" class="w-5 h-5 text-white"></i-lucide>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200">
+              Không hoạt động
+            </span>
+          </div>
+          <p class="text-2xl font-bold text-gray-900">{{ getUserStatistic('inactiveAccounts') }}</p>
+          <p class="mt-1.5 text-xs text-gray-400">Tài khoản bị khóa</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Role Tab Switcher -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+      <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-sm border border-gray-100 p-1.5 w-fit">
+        <div class="flex gap-1">
+        <!-- USER -->
+        <button
+          (click)="setActiveTab('USER')"
+          [class]="'flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 '
+            + (activeTab === 'USER'
+              ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-200 scale-105'
+              : 'text-gray-600 hover:text-indigo-600 hover:bg-indigo-50')"
+        >
+          <i-lucide name="users" class="w-4 h-4"></i-lucide>
+          Người dùng
+          <span [class]="'px-2 py-0.5 rounded-full text-xs font-bold '
+            + (activeTab === 'USER' ? 'bg-white/20 text-white' : 'bg-gray-200 text-gray-600')">
+            {{ getUserStatistic('totalUsers') }}
+          </span>
+        </button>
+
+        <!-- EXPERT -->
+        <button
+          (click)="setActiveTab('EXPERT')"
+          [class]="'flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 '
+            + (activeTab === 'EXPERT'
+              ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-200 scale-105'
+              : 'text-gray-600 hover:text-indigo-600 hover:bg-indigo-50')"
+        >
+          <i-lucide name="shield-check" class="w-4 h-4"></i-lucide>
+          Chuyên gia
+          <span [class]="'px-2 py-0.5 rounded-full text-xs font-bold '
+            + (activeTab === 'EXPERT' ? 'bg-white/20 text-white' : 'bg-gray-200 text-gray-600')">
+            {{ getUserStatistic('totalExperts') }}
+          </span>
+        </button>
+
+        <!-- ADMIN -->
+        <button
+          (click)="setActiveTab('ADMIN')"
+          [class]="'flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 '
+            + (activeTab === 'ADMIN'
+              ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-200 scale-105'
+              : 'text-gray-600 hover:text-indigo-600 hover:bg-indigo-50')"
+        >
+          <i-lucide name="shield" class="w-4 h-4"></i-lucide>
+          Quản trị viên
+          <span [class]="'px-2 py-0.5 rounded-full text-xs font-bold '
+            + (activeTab === 'ADMIN' ? 'bg-white/20 text-white' : 'bg-gray-200 text-gray-600')">
+            {{ getUserStatistic('totalAdmins') }}
+          </span>
+        </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+      <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl border border-gray-100 p-5">
+        <div class="flex flex-col lg:flex-row gap-4">
+          <!-- Search Input -->
+          <div [formGroup]="filterUserForm" class="flex-1 relative">
+            <i-lucide name="search" class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i-lucide>
+            <input
+              type="text"
+              formControlName="searchTerm"
+              placeholder="Tìm kiếm theo tên, email, số điện thoại..."
+              class="w-full pl-12 pr-10 py-2 border-2 border-gray-100 rounded-xl text-sm focus:outline-none focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50 transition-all duration-300"
+            />
+            <button
+              *ngIf="searchTerm"
+              (click)="clearSearch()"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            >
+              <i-lucide name="x" class="w-4 h-4"></i-lucide>
+            </button>
+          </div>
+
+          <!-- Status Filter -->
+          <app-custom-dropdown
+            [items]="userStatuses"
+            [placeholder]="defaultUserStatus"
+            [selected]="selectedStatusLabel"
+            (selectedChange)="onStatusFilter($event)"
+          ></app-custom-dropdown>
+
+          <!-- Clear Filters -->
+          <button
+            *ngIf="getFormValue('searchTerm') || getFormValue('status')"
+            (click)="clearFilters()"
+            class="flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-900 border-2 border-gray-200 rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all duration-300"
+          >
+            <i-lucide name="x" class="w-4 h-4"></i-lucide>
+            Xoá bộ lọc
+          </button>
+        </div>
+
+        <!-- Active filters tags -->
+        <div *ngIf="getFormValue('searchTerm') || getFormValue('status')" class="flex items-center gap-2 mt-3 pt-3 border-t border-gray-100">
+          <span class="text-xs text-gray-500">Đang lọc:</span>
+          <span *ngIf="getFormValue('searchTerm')"
+            class="inline-flex items-center gap-1 px-2.5 py-1 bg-sky-50 text-sky-700 text-xs rounded-full border border-sky-200">
+            "{{ getFormValue('searchTerm') }}"
+            <button (click)="clearSearch()" class="hover:text-sky-900"><i-lucide name="x" class="w-3 h-3"></i-lucide></button>
+          </span>
+          <span *ngIf="getFormValue('status')"
+            class="inline-flex items-center gap-1 px-2.5 py-1 bg-green-50 text-green-700 text-xs rounded-full border border-green-200">
+            {{ getFormValue('status') === 'ACTIVE' ? 'Hoạt động' : 'Bị khoá' }}
+            <button (click)="onStatusFilter({label: defaultUserStatus, value: ''})" class="hover:text-green-900"><i-lucide name="x" class="w-3 h-3"></i-lucide></button>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+        <!-- Table Header Info -->
+        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+          <p class="text-sm text-gray-600">
+            Hiển thị <span class="font-semibold text-gray-900">{{ pageInfo?.numberOfElements ?? 0 }}</span>
+            trên <span class="font-semibold text-gray-900">{{ pageInfo?.totalElements ?? 0 }}</span> người dùng
+          </p>
+          <!-- <div class="flex items-center gap-2">
+            <button class="flex items-center gap-1.5 px-3 py-1.5 text-xs text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg hover:bg-gray-50">
+              <i-lucide name="download" class="w-3.5 h-3.5"></i-lucide>
+              Xuất Excel
+            </button>
+          </div> -->
+        </div>
+
+        <!-- Responsive Table -->
+        <div class="overflow-x-auto">
+          <app-table
+            [columns]="tableColumns"
+            [data]="users"
+            [currentPage]="currentPage"
+            [pageSize]="pageSize">
+            <ng-template #customCell let-row="row" let-col="col">
+              @if(col.field === 'user'){
+                <div class="flex items-center gap-3">
+                    @if(row.avatar){
+                      <img [src]="row.avatar" alt="Avatar" class="w-9 h-9 rounded-full object-cover">
+                    } @else {
+                      <div class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-400 to-cyan-500 flex items-center justify-center text-white text-xs font-bold shadow-sm">
+                      {{ getInitials(row.fullName) }}
+                    </div>
+                    }
+                    <div>
+                      <p class="text-sm font-medium text-gray-900">{{ row.fullName || 'Chưa cập nhật' }}</p>
+                      <p class="text-xs text-gray-400">{{ getProviderLabel(row.authProvider) }}</p>
+                    </div>
+                  </div>
+              } @else if (col.field === 'status') {
+                <span [class]="'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full border ' + getStatusClass(row.status)">
+                  <span [class]="'w-1.5 h-1.5 rounded-full ' + getStatusDotClass(row.status)"></span>
+                  {{ getStatusLabel(row.status) }}
+                </span>
+              } @else if (col.field === 'role') {
+                <span class="text-sm text-gray-700 font-medium">{{ getRoleLabel(row.role) }}</span>
+              } @else if (col.field === 'actions') {
+                <div class="flex items-center justify-center gap-1">
+                  <button
+                    (click)="viewUser(row)"
+                    class="p-1.5 rounded-lg text-teal-600 bg-teal-50 hover:bg-teal-100 transition-colors duration-150 cursor-pointer"
+                    title="Xem chi tiết"
+                  >
+                    <i-lucide name="eye" class="w-4 h-4"></i-lucide>
+                  </button>
+                  <button
+                    (click)="row.status === 'ACTIVE' ? banUserRequest(row) : unBanUserRequest(row)"
+                    [class]="'p-1.5 rounded-lg transition-colors duration-150 cursor-pointer '
+                      + (row.status === 'ACTIVE'
+                        ? 'text-red-600 bg-red-50 hover:bg-red-100'
+                        : 'text-green-600 bg-green-50 hover:bg-green-100')"
+                    [title]="row.status === 'ACTIVE' ? 'Khoá tài khoản' : 'Mở khoá tài khoản'"
+                  >
+                    <i-lucide [name]="row.status === 'ACTIVE' ? 'user-x' : 'user-check'" class="w-4 h-4"></i-lucide>
+                  </button>
+                </div>
+              }
+            </ng-template>
+        </app-table>
+        </div>
+
+        <!-- Pagination -->
+        <app-pagination
+          [shouldShow]="true"
+          [currentPage]="currentPage"
+          [pageSize]="pageSize"
+          [pageInfo]="pageInfo"
+          [displayFirstLastButtons]="true"
+          [pageDisplayType]="'block-base'"
+          (pageChange)="goToPage($event)"
+        ></app-pagination>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<app-confirmation-modal
+  *ngIf="showBanUnBanUser"
+  [config]="banUnBanModalConfig"
+  (confirmed)="confirmBanUnBanAction($event)"
+  (cancelled)="closeHandleBanUnBanModal()">
+</app-confirmation-modal>

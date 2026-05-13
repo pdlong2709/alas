@@ -1,0 +1,844 @@
+<div class="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+  <app-header></app-header>
+
+  <main class="py-8 mb-8">
+    <!-- Page Header Banner -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 pt-15">
+      <div
+        class="bg-gradient-to-r from-teal-600 via-emerald-600 to-green-600 rounded-3xl shadow-2xl overflow-hidden relative"
+      >
+        <!-- Background Pattern -->
+        <div class="absolute inset-0 opacity-10">
+          <div
+            class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full blur-3xl"
+          ></div>
+          <div
+            class="absolute -bottom-24 -left-24 w-96 h-96 bg-white rounded-full blur-3xl"
+          ></div>
+          <div
+            class="absolute inset-0"
+            style="
+              background-image: radial-gradient(
+                circle,
+                rgba(255, 255, 255, 0.15) 1px,
+                transparent 1px
+              );
+              background-size: 30px 30px;
+            "
+          ></div>
+        </div>
+
+        <div class="relative p-8 lg:p-10">
+          <div
+            class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+          >
+            <div class="flex items-center gap-4">
+              <div class="p-3 bg-white/20 rounded-2xl backdrop-blur-sm">
+                <lucide-icon
+                  name="scale"
+                  class="w-8 h-8 text-white"
+                ></lucide-icon>
+              </div>
+              <div class="text-white">
+                <h1 class="text-2xl lg:text-3xl font-bold">
+                  Quản lý tình huống pháp lý
+                </h1>
+                <p class="text-white/80 mt-1">
+                  Tạo, chỉnh sửa và quản lý các tình huống pháp lý của bạn
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button
+                (click)="goToHome()"
+                class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-white/20 hover:bg-white/20 transition-colors duration-200 text-white cursor-pointer"
+              >
+                <lucide-icon name="home" class="w-4 h-4"></lucide-icon>
+                <span class="text-sm font-medium">Trang chủ</span>
+              </button>
+              <button
+                (click)="refreshScenarios()"
+                class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-white/20 hover:bg-white/20 transition-colors duration-200 text-white cursor-pointer"
+              >
+                <lucide-icon name="refresh-cw" class="w-4 h-4"></lucide-icon>
+                <span class="text-sm font-medium">Làm mới</span>
+              </button>
+              <button
+                (click)="addNewScenario()"
+                class="flex items-center gap-2 bg-white text-teal-700 px-5 py-2.5 rounded-xl hover:shadow-lg transition-all duration-200 font-medium cursor-pointer"
+              >
+                <lucide-icon name="plus" class="w-4 h-4"></lucide-icon>
+                <span class="text-sm">Thêm tình huống</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Loading Skeleton -->
+    <div
+      *ngIf="isLoading$ | async"
+      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8"
+    >
+      <app-skeleton-stat-cards
+        [count]="7"
+        gridCols="grid-cols-2 lg:grid-cols-7"
+      ></app-skeleton-stat-cards>
+    </div>
+
+    <!-- Stats Summary -->
+    <div *ngIf="!(isLoading$ | async)">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <!-- Total -->
+          <div
+            class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-6 hover:shadow-xl hover:shadow-indigo-100/50 transition-all duration-300 hover:-translate-y-1"
+          >
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-12 h-12 bg-gradient-to-br from-teal-500 to-teal-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200"
+              >
+                <lucide-icon
+                  name="database"
+                  class="w-6 h-6 text-white"
+                ></lucide-icon>
+              </div>
+              <span
+                class="text-xs font-semibold px-3 py-1.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200"
+              >
+                Tổng tình huống
+              </span>
+            </div>
+            <div class="text-2xl font-bold text-gray-900">
+              {{ totalScenarios }}
+            </div>
+            <div class="mt-2 text-xs text-gray-400">
+              Tất cả tình huống của bạn
+            </div>
+          </div>
+          <!-- Draft -->
+          <div
+            class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-6 hover:shadow-xl hover:shadow-indigo-100/50 transition-all duration-300 hover:-translate-y-1"
+          >
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-12 h-12 bg-gradient-to-br from-gray-500 to-gray-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200"
+              >
+                <lucide-icon
+                  name="file-text"
+                  class="w-6 h-6 text-white"
+                ></lucide-icon>
+              </div>
+              <span
+                class="text-xs font-semibold px-3 py-1.5 rounded-full bg-gray-50 text-gray-700 border border-gray-200"
+              >
+                Nháp
+              </span>
+            </div>
+            <div class="text-2xl font-bold text-gray-900">
+              {{ getCountByStatus("DRAFT") }}
+            </div>
+            <div class="mt-2 text-xs text-gray-400">
+              Tất cả tình huống nháp của bạn
+            </div>
+          </div>
+          <!-- Pending -->
+          <div
+            class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-6 hover:shadow-xl hover:shadow-indigo-100/50 transition-all duration-300 hover:-translate-y-1"
+          >
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-12 h-12 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200"
+              >
+                <lucide-icon
+                  name="clock"
+                  class="w-6 h-6 text-white"
+                ></lucide-icon>
+              </div>
+              <span
+                class="text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200"
+              >
+                Chờ duyệt
+              </span>
+            </div>
+            <div class="text-2xl font-bold text-gray-900">
+              {{ getCountByStatus("PENDING") }}
+            </div>
+            <div class="mt-2 text-xs text-gray-400">
+              Tất cả tình huống chờ duyệt của bạn
+            </div>
+          </div>
+          <!-- Approved -->
+          <div
+            class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-6 hover:shadow-xl hover:shadow-indigo-100/50 transition-all duration-300 hover:-translate-y-1"
+          >
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200"
+              >
+                <lucide-icon
+                  name="check-circle"
+                  class="w-6 h-6 text-white"
+                ></lucide-icon>
+              </div>
+              <span
+                class="text-xs font-semibold px-3 py-1.5 rounded-full bg-green-50 text-green-700 border border-green-200"
+              >
+                Đã duyệt
+              </span>
+            </div>
+            <div class="text-2xl font-bold text-gray-900">
+              {{ getCountByStatus("VALID") }}
+            </div>
+            <div class="mt-2 text-xs text-gray-400">
+              Tất cả tình huống đã duyệt của bạn
+            </div>
+          </div>
+          <!-- Rejected -->
+          <div
+            class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-6 hover:shadow-xl hover:shadow-indigo-100/50 transition-all duration-300 hover:-translate-y-1"
+          >
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200"
+              >
+                <lucide-icon
+                  name="x-circle"
+                  class="w-6 h-6 text-white"
+                ></lucide-icon>
+              </div>
+              <span
+                class="text-xs font-semibold px-3 py-1.5 rounded-full bg-red-50 text-red-700 border border-red-200"
+              >
+                Từ chối
+              </span>
+            </div>
+            <div class="text-2xl font-bold text-gray-900">
+              {{ getCountByStatus("INVALID") }}
+            </div>
+            <div class="mt-2 text-xs text-gray-400">
+              Tất cả tình huống từ chối của bạn
+            </div>
+          </div>
+          <!-- Pending Delete -->
+          <div
+            class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-6 hover:shadow-xl hover:shadow-indigo-100/50 transition-all duration-300 hover:-translate-y-1"
+          >
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-12 h-12 bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg shadow-pink-200"
+              >
+                <lucide-icon
+                  name="trash-2"
+                  class="w-6 h-6 text-white"
+                ></lucide-icon>
+              </div>
+              <span
+                class="text-xs font-semibold px-3 py-1.5 rounded-full bg-pink-50 text-pink-700 border border-pink-200"
+              >
+                Chờ xóa
+              </span>
+            </div>
+            <div class="text-2xl font-bold text-gray-900">
+              {{ getCountByStatus("PENDING_DELETE") }}
+            </div>
+            <div class="mt-2 text-xs text-gray-400">
+              Tình huống chờ duyệt xóa
+            </div>
+          </div>
+          <!-- Pending Unassign -->
+          <div
+            class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-6 hover:shadow-xl hover:shadow-indigo-100/50 transition-all duration-300 hover:-translate-y-1"
+          >
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-12 h-12 bg-gradient-to-br from-violet-500 to-violet-600 rounded-xl flex items-center justify-center shadow-lg shadow-violet-200"
+              >
+                <lucide-icon
+                  name="shield-alert"
+                  class="w-6 h-6 text-white"
+                ></lucide-icon>
+              </div>
+              <span
+                class="text-xs font-semibold px-3 py-1.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200"
+              >
+                Chờ hủy gán
+              </span>
+            </div>
+            <div class="text-2xl font-bold text-gray-900">
+              {{ getCountByStatus("PENDING_UNASSIGN") }}
+            </div>
+            <div class="mt-2 text-xs text-gray-400">
+              Tình huống chờ duyệt hủy gán AI
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <form [formGroup]="filterForm" (ngSubmit)="$event.preventDefault()">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+          <div class="flex flex-col lg:flex-row gap-4">
+            <!-- Search Input -->
+            <div class="flex-1 relative">
+              <lucide-icon
+                name="search"
+                class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"
+              ></lucide-icon>
+              <input
+                type="text"
+                formControlName="searchTerm"
+                placeholder="Tìm kiếm theo tên, mã số, tóm tắt..."
+                class="w-full pl-14 pr-10 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-200"
+              />
+              <button
+                type="button"
+                *ngIf="getFormValue('searchTerm')"
+                (click)="clearSearch()"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+              >
+                <lucide-icon name="x" class="w-4 h-4"></lucide-icon>
+              </button>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="min-w-[170px]">
+              <app-custom-dropdown
+                [items]="categoryDropdownItems"
+                [selected]="selectedCategoryLabel"
+                (selectedChange)="onCategoryDropdownSelect($event)"
+                widthClass="w-full"
+              >
+              </app-custom-dropdown>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="min-w-[170px]">
+              <app-custom-dropdown
+                [items]="statusDropdownItems"
+                [selected]="selectedStatusLabel"
+                (selectedChange)="onStatusDropdownSelect($event)"
+                widthClass="w-full"
+              >
+              </app-custom-dropdown>
+            </div>
+
+            <!-- Clear Filters -->
+            <button
+              type="button"
+              *ngIf="
+                getFormValue('searchTerm') ||
+                getFormValue('category') ||
+                getFormValue('status')
+              "
+              (click)="clearFilters()"
+              class="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-600 hover:text-gray-900 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
+            >
+              <lucide-icon name="x" class="w-4 h-4"></lucide-icon>
+              Xoá bộ lọc
+            </button>
+          </div>
+
+          <!-- Active filter tags -->
+          <div
+            *ngIf="isFilter"
+            class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-gray-100"
+          >
+            <span class="text-xs text-gray-500">Đang lọc:</span>
+            <span
+              *ngIf="getFormValue('searchTerm')"
+              class="inline-flex items-center gap-1 px-2.5 py-1 bg-teal-50 text-teal-700 text-xs rounded-full border border-teal-200"
+            >
+              "{{ getFormValue("searchTerm") }}"
+              <button
+                type="button"
+                (click)="clearSearch()"
+                class="hover:text-teal-900 cursor-pointer"
+              >
+                <lucide-icon name="x" class="w-3 h-3"></lucide-icon>
+              </button>
+            </span>
+            <span
+              *ngIf="getFormValue('category')"
+              class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs rounded-full border border-emerald-200"
+            >
+              {{ getCategoryLabel(getFormValue("category")!) }}
+              <button
+                type="button"
+                (click)="
+                  onCategoryDropdownSelect({
+                    label: 'Tất cả danh mục',
+                    value: '',
+                  })
+                "
+                class="hover:text-emerald-900 cursor-pointer"
+              >
+                <lucide-icon name="x" class="w-3 h-3"></lucide-icon>
+              </button>
+            </span>
+            <span
+              *ngIf="getFormValue('status')"
+              class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-700 text-xs rounded-full border border-amber-200"
+            >
+              {{ getStatusLabel(getFormValue("status")!) }}
+              <button
+                type="button"
+                (click)="
+                  onStatusDropdownSelect({
+                    label: 'Tất cả trạng thái',
+                    value: '',
+                  })
+                "
+                class="hover:text-amber-900 cursor-pointer"
+              >
+                <lucide-icon name="x" class="w-3 h-3"></lucide-icon>
+              </button>
+            </span>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <!-- Table Loading Skeleton -->
+    <div
+      *ngIf="isLoading$ | async"
+      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+    >
+      <app-skeleton-table [columns]="8" [rows]="5"></app-skeleton-table>
+    </div>
+
+    <!-- Table -->
+    <div
+      *ngIf="!(isLoading$ | async)"
+      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+    >
+      <div
+        class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden"
+      >
+        <!-- Table Header Info -->
+        <div
+          class="flex items-center justify-between px-6 py-4 border-b border-gray-100"
+        >
+          <p class="text-sm text-gray-600">
+            Hiển thị
+            <span class="font-semibold text-gray-900">{{
+              legalScenarios.length
+            }}</span>
+            trên
+            <span class="font-semibold text-gray-900">{{
+              pageInfo?.totalElements
+            }}</span>
+            tình huống
+          </p>
+        </div>
+
+        <!-- Responsive Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="bg-gray-50/80">
+                <th
+                  class="text-left px-4 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider w-12"
+                >
+                  #
+                </th>
+                <th
+                  class="text-left px-4 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap"
+                >
+                  Mã số
+                </th>
+                <th
+                  class="text-left px-4 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider min-w-[200px]"
+                >
+                  Tên tình huống
+                </th>
+                <th
+                  class="text-left px-4 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap"
+                >
+                  Danh mục
+                </th>
+                <th
+                  class="text-left px-4 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap"
+                >
+                  Trạng thái
+                </th>
+                <th
+                  class="text-center px-4 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap"
+                >
+                  AI
+                </th>
+                <th
+                  class="text-left px-4 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap"
+                >
+                  Ngày tạo
+                </th>
+                <th
+                  class="text-center px-4 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap w-28"
+                >
+                  Thao tác
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr
+                *ngFor="let scenario of legalScenarios; let i = index"
+                class="hover:bg-gray-50/50 transition-colors duration-150"
+              >
+                <td class="px-4 py-4 text-sm text-gray-400">
+                  {{ (currentPage - 1) * pageSize + i + 1 }}
+                </td>
+                <td class="px-4 py-4 whitespace-nowrap">
+                  <span
+                    class="text-sm font-mono font-medium text-gray-900 bg-gray-100 px-2 py-0.5 rounded"
+                  >
+                    {{ scenario.scenarioNumber }}
+                  </span>
+                </td>
+                <td class="px-4 py-4">
+                  <div class="max-w-[300px]">
+                    <p
+                      class="text-sm font-medium text-gray-900 truncate"
+                      [title]="scenario.title"
+                    >
+                      {{ scenario.title }}
+                    </p>
+                    <p
+                      class="text-xs text-gray-400 mt-0.5 truncate"
+                      [title]="scenario.summary"
+                    >
+                      {{ scenario.summary }}
+                    </p>
+                  </div>
+                </td>
+                <td class="px-4 py-4 whitespace-nowrap">
+                  <span
+                    [class]="
+                      'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full border ' +
+                      getCategoryClass(scenario.category)
+                    "
+                  >
+                    <span
+                      [class]="
+                        'w-1.5 h-1.5 rounded-full ' +
+                        getCategoryDotClass(scenario.category)
+                      "
+                    ></span>
+                    {{ getLegalCategoryLabel(scenario.category) }}
+                  </span>
+                </td>
+                <td class="px-4 py-4 whitespace-nowrap overflow-visible">
+                  <app-hover-tooltip
+                    position="top"
+                    widthClass="w-64"
+                    [displayContent]="
+                      scenario.scenarioStatus === 'INVALID' &&
+                      !!scenario.rejectReason
+                    "
+                    label="Lý do từ chối:"
+                    [text]="scenario.rejectReason"
+                  >
+                    <span
+                      trigger
+                      [class]="
+                        'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full border ' +
+                        getStatusClass(scenario.scenarioStatus)
+                      "
+                      [ngClass]="{
+                        'cursor-help':
+                          scenario.scenarioStatus === 'INVALID' &&
+                          scenario.rejectReason,
+                      }"
+                    >
+                      <span
+                        [class]="
+                          'w-1.5 h-1.5 rounded-full ' +
+                          getStatusDotClass(scenario.scenarioStatus)
+                        "
+                      ></span>
+                      {{ getStatusLabel(scenario.scenarioStatus) }}
+                      <lucide-icon
+                        *ngIf="
+                          scenario.scenarioStatus === 'INVALID' &&
+                          scenario.rejectReason
+                        "
+                        name="alert-circle"
+                        class="w-3 h-3 ml-0.5 text-red-500"
+                      ></lucide-icon>
+                    </span>
+                  </app-hover-tooltip>
+                </td>
+                <td class="px-4 py-4 text-center whitespace-nowrap">
+                  <span
+                    *ngIf="scenario.assignedToAi"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-blue-50 text-blue-700 border border-blue-200"
+                  >
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                    Đã gán
+                  </span>
+                  <span
+                    *ngIf="!scenario.assignedToAi"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-gray-50 text-gray-500 border border-gray-200"
+                  >
+                    <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                    Chưa gán
+                  </span>
+                </td>
+                <td class="px-4 py-4 text-sm text-gray-500 whitespace-nowrap">
+                  {{ formatDate(scenario.createdAt) }}
+                </td>
+                <td class="px-4 py-4">
+                  <div class="flex items-center justify-center gap-1">
+                    <button
+                      (click)="viewScenario(scenario)"
+                      class="p-1.5 rounded-lg text-teal-600 bg-teal-50 hover:bg-teal-100 transition-colors duration-150 cursor-pointer"
+                      title="Xem chi tiết"
+                    >
+                      <lucide-icon name="eye" class="w-4 h-4"></lucide-icon>
+                    </button>
+                    @if (
+                      scenario.scenarioStatus === "DRAFT" ||
+                      scenario.scenarioStatus === "INVALID"
+                    ) {
+                      <button
+                        (click)="editScenario(scenario)"
+                        class="p-1.5 rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors duration-150 cursor-pointer"
+                        title="Chỉnh sửa"
+                      >
+                        <lucide-icon
+                          name="edit-2"
+                          class="w-4 h-4"
+                        ></lucide-icon>
+                      </button>
+                    }
+                    @if (
+                      scenario.relatedLaws.length === 0 &&
+                      (scenario.scenarioStatus === "DRAFT" ||
+                        scenario.scenarioStatus === "INVALID")
+                    ) {
+                      <button
+                        (click)="linkLegalReferences(scenario)"
+                        class="p-1.5 rounded-lg text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors duration-150 cursor-pointer"
+                        title="Gắn liên kết văn bản pháp luật"
+                      >
+                        <lucide-icon
+                          name="link-2"
+                          class="w-4 h-4"
+                        ></lucide-icon>
+                      </button>
+                    }
+                    @if (scenario.scenarioStatus === "VALID") {
+                      @if (scenario.assignedToAi) {
+                        <button
+                          (click)="
+                            assignScenarioToAIAction('unassign', scenario)
+                          "
+                          class="p-1.5 rounded-lg text-amber-600 bg-amber-50 hover:bg-amber-100 transition-colors duration-150 cursor-pointer"
+                          title="Cấm AI sử dụng tình huống này"
+                        >
+                          <lucide-icon
+                            name="shield-alert"
+                            class="w-4 h-4"
+                          ></lucide-icon>
+                        </button>
+                      } @else {
+                        <button
+                          (click)="assignScenarioToAIAction('assign', scenario)"
+                          class="p-1.5 rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors duration-150 cursor-pointer"
+                          title="Cho phép AI sử dụng tình huống này"
+                        >
+                          <lucide-icon
+                            name="shield-check"
+                            class="w-4 h-4"
+                          ></lucide-icon>
+                        </button>
+                      }
+                    }
+                    <button
+                      *ngIf="
+                        scenario.scenarioStatus === 'DRAFT' ||
+                        scenario.scenarioStatus === 'INVALID'
+                      "
+                      (click)="submitScenario(scenario)"
+                      class="p-1.5 rounded-lg text-amber-600 bg-amber-50 hover:bg-amber-100 transition-colors duration-150 cursor-pointer"
+                      title="Gửi duyệt"
+                    >
+                      <lucide-icon name="send" class="w-4 h-4"></lucide-icon>
+                    </button>
+                    @if (
+                      scenario.scenarioStatus !== "PENDING_DELETE" &&
+                      scenario.scenarioStatus !== "DELETED"
+                    ) {
+                      <button
+                        (click)="deleteScenario(scenario)"
+                        class="p-1.5 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 transition-colors duration-150 cursor-pointer"
+                        title="Xoá"
+                      >
+                        <lucide-icon
+                          name="trash-2"
+                          class="w-4 h-4"
+                        ></lucide-icon>
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="legalScenarios.length === 0" class="text-center py-16 px-6">
+          <div
+            class="inline-flex items-center justify-center w-20 h-20 bg-gray-100 rounded-2xl mb-5"
+          >
+            <lucide-icon
+              name="scale"
+              class="w-10 h-10 text-gray-400"
+            ></lucide-icon>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">
+            Không tìm thấy tình huống
+          </h3>
+          <p class="text-sm text-gray-500 mb-6 max-w-md mx-auto">
+            Không có tình huống nào phù hợp với tiêu chí tìm kiếm. Hãy thử thay
+            đổi bộ lọc hoặc tạo tình huống mới.
+          </p>
+          <div class="flex items-center justify-center gap-3">
+            <button
+              (click)="clearFilters()"
+              class="inline-flex items-center gap-2 px-5 py-2.5 border border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors duration-200 text-sm font-medium cursor-pointer"
+            >
+              <lucide-icon name="x" class="w-4 h-4"></lucide-icon>
+              Xoá bộ lọc
+            </button>
+            <button
+              (click)="addNewScenario()"
+              class="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-colors duration-200 text-sm font-medium cursor-pointer"
+            >
+              <lucide-icon name="plus" class="w-4 h-4"></lucide-icon>
+              Thêm tình huống mới
+            </button>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div
+          *ngIf="legalScenarios.length > 0"
+          class="flex items-center justify-between px-6 py-4 border-t border-gray-100"
+        >
+          <p class="text-sm text-gray-500">
+            Trang {{ currentPage }} / {{ pageInfo?.totalPages }}
+          </p>
+          <div class="flex items-center gap-1">
+            <button
+              (click)="goToPage(currentPage - 1)"
+              [disabled]="currentPage === 1"
+              class="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 cursor-pointer"
+            >
+              <lucide-icon
+                name="chevron-left"
+                class="w-4 h-4 text-gray-600"
+              ></lucide-icon>
+            </button>
+            <button
+              *ngFor="let page of pageNumbers"
+              (click)="goToPage(page)"
+              [class]="
+                'px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-150 cursor-pointer ' +
+                (page === currentPage
+                  ? 'bg-teal-600 text-white shadow-sm'
+                  : 'text-gray-600 hover:bg-gray-50 border border-gray-200')
+              "
+            >
+              {{ page }}
+            </button>
+            <button
+              (click)="goToPage(currentPage + 1)"
+              [disabled]="currentPage === pageInfo?.totalPages"
+              class="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150 cursor-pointer"
+            >
+              <lucide-icon
+                name="chevron-right"
+                class="w-4 h-4 text-gray-600"
+              ></lucide-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <app-footer></app-footer>
+</div>
+
+<div
+  *ngIf="
+    (deleteLoading$ | async) ||
+    (submitLoading$ | async) ||
+    (isLoading$ | async) ||
+    isAssigningAI
+  "
+  class="action-loading-overlay"
+>
+  <div class="loading-container">
+    <div class="spinner-wrapper">
+      <div class="spinner"></div>
+    </div>
+    <div class="loading-message">
+      <ng-container *ngIf="deleteLoading$ | async"
+        >Đang xóa tình huống...</ng-container
+      >
+      <ng-container *ngIf="submitLoading$ | async"
+        >Đang gửi duyệt...</ng-container
+      >
+      <ng-container *ngIf="isAssigningAI">
+        <ng-container *ngIf="assignAIAction === 'assign'">
+          Đang cho phép AI sử dụng tình huống...
+        </ng-container>
+        <ng-container *ngIf="assignAIAction === 'unassign'">
+          Đang cấm AI sử dụng tình huống...
+        </ng-container>
+      </ng-container>
+      <ng-container
+        *ngIf="
+          (isLoading$ | async) &&
+          !(deleteLoading$ | async) &&
+          !(submitLoading$ | async) &&
+          !isAssigningAI
+        "
+      >
+        Đang xử lý, vui lòng đợi...
+      </ng-container>
+    </div>
+  </div>
+</div>
+
+<!-- Submit Confirmation Modal -->
+<app-confirmation-modal
+  *ngIf="showSubmitModal"
+  [config]="submitModalConfig"
+  (confirmed)="confirmSubmit()"
+  (cancelled)="closeSubmitModal()"
+>
+</app-confirmation-modal>
+
+<!-- Delete Confirmation Modal -->
+<app-confirmation-modal
+  *ngIf="showDeleteModal"
+  [config]="deleteModalConfig"
+  (confirmed)="confirmDelete($event)"
+  (cancelled)="closeDeleteModal()"
+>
+</app-confirmation-modal>
+
+<!-- Assign/Unassign AI Confirmation Modal -->
+<app-confirmation-modal
+  *ngIf="showAssignAIModal"
+  [config]="assignAIModalConfig"
+  (confirmed)="confirmAssignAI($event)"
+  (cancelled)="closeAssignAIModal()"
+>
+</app-confirmation-modal>

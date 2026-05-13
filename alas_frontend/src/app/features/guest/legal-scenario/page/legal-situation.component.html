@@ -1,0 +1,1029 @@
+<div class="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+  <app-header></app-header>
+
+  <!-- Skeleton Loading -->
+  <div *ngIf="loading$ | async" class="py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <app-skeleton-page-header></app-skeleton-page-header>
+
+      <div class="flex flex-col lg:flex-row gap-8">
+        <!-- Left Sidebar Skeleton -->
+        <div class="lg:w-1/3 space-y-4">
+          <app-skeleton-filter-bar [filterCount]="3" [showSearchHeader]="false"
+            gridCols="grid-cols-1"></app-skeleton-filter-bar>
+
+          <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="px-4 py-3 border-b border-gray-200 animate-pulse">
+              <div class="h-4 bg-gray-200 rounded w-32"></div>
+            </div>
+            <app-skeleton-list-items [count]="4" variant="sidebar"></app-skeleton-list-items>
+          </div>
+        </div>
+
+        <!-- Right Content Skeleton -->
+        <div class="lg:w-2/3">
+          <app-skeleton-detail-content [sectionCount]="3" [showStatsCard]="true"></app-skeleton-detail-content>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error$ | async as error" class="py-32">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-md mx-auto">
+        <div class="relative mb-6">
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-20 h-20 bg-red-100 rounded-full blur-xl opacity-50"></div>
+          </div>
+          <div
+            class="relative inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-red-100 to-red-50 rounded-2xl shadow-lg mb-4">
+            <i-lucide name="alert-circle" class="w-8 h-8 text-red-600"></i-lucide>
+          </div>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-900 mb-3">Đã xảy ra lỗi</h3>
+        <p class="text-gray-600 mb-8 leading-relaxed">{{ error }}</p>
+        <button (click)="clearFilters()"
+          class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-3 rounded-xl hover:shadow-lg transition-all duration-300 font-medium hover:-translate-y-0.5 active:translate-y-0">
+          Thử lại
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main *ngIf="!(loading$ | async) && !(error$ | async)" class="py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+      <div class="text-center max-w-5xl mx-auto">
+        <div
+          class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-50 to-purple-50 px-4 py-2 rounded-full mb-6">
+          <i-lucide name="help-circle" class="w-5 h-5 text-indigo-600"></i-lucide>
+          <span class="text-sm font-medium text-indigo-700">Hệ Thống Pháp Lý ALAS</span>
+        </div>
+        <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+          {{ activeTab === "scenario" ? "Tình Huống Pháp Lý" : "Án Lệ" }} Hiện
+          Có Trên Hệ Thống
+        </h1>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row gap-8">
+        <!-- Left Sidebar -->
+        <div class="lg:w-1/3">
+          <div class="sticky top-24">
+            <!-- Tab Switcher -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-1.5 mb-4">
+              <div class="flex gap-1">
+                <button (click)="switchTab('scenario')" [class]="
+                    'flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ' +
+                    (activeTab === 'scenario'
+                      ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-sm'
+                      : 'text-gray-600 hover:bg-gray-100')
+                  ">
+                  <i-lucide name="help-circle" class="w-4 h-4"></i-lucide>
+                  Tình huống
+                </button>
+                <button (click)="switchTab('precedent')" [class]="
+                    'flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ' +
+                    (activeTab === 'precedent'
+                      ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-sm'
+                      : 'text-gray-600 hover:bg-gray-100')
+                  ">
+                  <i-lucide name="gavel" class="w-4 h-4"></i-lucide>
+                  Án lệ
+                </button>
+              </div>
+            </div>
+
+            <!-- ============ SCENARIO TAB ============ -->
+            <ng-container *ngIf="activeTab === 'scenario'">
+              <!-- Filter Section với collapse -->
+              <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4">
+                <!-- Filter Header với arrow button -->
+                <div class="flex items-center justify-between cursor-pointer" (click)="toggleFilter()">
+                  <h3 class="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
+                    <i-lucide name="filter" class="w-4 h-4 text-gray-400"></i-lucide>
+                    Lọc tình huống
+                  </h3>
+                  <button class="p-1 hover:bg-gray-100 rounded-md transition-all duration-200">
+                    <i-lucide [name]="isFilterOpen ? 'chevron-up' : 'chevron-down'"
+                      class="w-4 h-4 text-gray-500"></i-lucide>
+                  </button>
+                </div>
+
+                <!-- Filter Content - Collapsible -->
+                <div *ngIf="isFilterOpen" class="mt-3 space-y-3">
+                  <!-- Scenario Number Filter -->
+                  <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Số hiệu tình huống</label>
+                    <input type="text" [(ngModel)]="filterCriteria.scenarioNumber" (ngModelChange)="onFilterChange()"
+                      placeholder="Nhập số hiệu..."
+                      class="block w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200" />
+                  </div>
+
+                  <!-- Title Filter -->
+                  <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Tiêu đề</label>
+                    <input type="text" [(ngModel)]="filterCriteria.title" (ngModelChange)="onFilterChange()"
+                      placeholder="Nhập tiêu đề..."
+                      class="block w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200" />
+                  </div>
+
+                  <!-- Category Filter -->
+                  <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Lĩnh vực pháp lý</label>
+                    <app-custom-dropdown [items]="(categories$ | async) ?? []" [selected]="selectedCategoryLabel"
+                      (selectedChange)="onCategoryChange($event)" widthClass="w-full">
+                    </app-custom-dropdown>
+
+                  </div>
+
+                  <!-- Related Law Filter -->
+                  <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Điều luật liên quan</label>
+                    <app-custom-dropdown [items]="(references$ | async) ?? []" [selected]="selectedReferenceLabel"
+                      (selectedChange)="onReferenceChange($event)" widthClass="w-full">
+                    </app-custom-dropdown>
+                  </div>
+
+          
+                  <!-- Filter Status -->
+                  <div *ngIf="hasActiveFilters()"
+                    class="flex items-center justify-between pt-3 border-t border-gray-200">
+                    <span class="text-xs text-gray-500">{{ (filteredScenarios$ | async)?.length || 0 }} kết
+                      quả</span>
+                    <button (click)="clearFilters()"
+                      class="text-xs text-indigo-600 hover:text-indigo-800 font-medium flex items-center gap-1">
+                      <i-lucide name="x" class="w-3.5 h-3.5"></i-lucide>
+                      Xóa bộ lọc
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Scenarios List -->
+              <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="px-4 py-3 border-b border-gray-200">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-gray-900">
+                      Danh sách tình huống
+                    </h3>
+                    <span class="text-xs text-gray-500">
+                      {{ totalElements$ | async }} tình huống
+                    </span>
+                  </div>
+
+                  <!-- Pagination -->
+                  @let currentPage = currentPage$ | async;
+                  <div class="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
+                    <div class="text-xs text-gray-500">
+                      Hiển thị
+                      {{ (filteredScenarios$ | async)?.length || 0 }}/{{
+                      totalElements$ | async
+                      }}
+                      &middot; Trang {{ (currentPage ?? 0) + 1 }}/{{
+                      totalPages$ | async
+                      }}
+                    </div>
+
+                    <div class="flex items-center gap-1">
+                      <button *ngIf="(currentPage ?? 0) !== 0" (click)="onPageChange((currentPage ?? 0) - 1)"
+                        class="p-1 hover:bg-gray-100 rounded-md transition-all duration-200 border border-gray-200"
+                        [disabled]="(currentPage ?? 0) === 0">
+                        <i-lucide name="chevron-left" class="w-3.5 h-3.5 text-gray-600"></i-lucide>
+                      </button>
+
+                      <button *ngIf="hasMore$ | async" (click)="loadMore()"
+                        class="p-1 hover:bg-gray-100 rounded-md transition-all duration-200 border border-gray-200"
+                        [disabled]="!(hasMore$ | async)">
+                        <i-lucide name="chevron-right" class="w-3.5 h-3.5 text-gray-600"></i-lucide>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="max-h-[calc(100vh-340px)] overflow-y-auto">
+                  <div *ngFor="let scenario of filteredScenarios$ | async" [attr.data-id]="scenario.id" class="scenario-sidebar-item" (click)="selectScenario(scenario)" [class]="
+                      'cursor-pointer px-4 py-3 border-b border-gray-100 hover:bg-gray-50 transition-all duration-200 ' +
+                      (selectedScenario?.id === scenario.id
+                        ? 'bg-gradient-to-r from-indigo-50 to-purple-50 border-l-4 border-l-indigo-500'
+                        : '')
+                    ">
+                    <div class="flex items-start justify-between mb-2">
+                      <div class="flex items-center gap-2">
+                        <div [class]="
+                            'w-8 h-8 rounded-lg flex items-center justify-center bg-gradient-to-br ' +
+                            (selectedScenario?.id === scenario.id
+                              ? getCategoryColor(scenario.category)
+                              : 'from-gray-100 to-gray-200')
+                          ">
+                          <i-lucide [name]="getCategoryIcon(scenario.category)" [class]="
+                              'w-4 h-4 ' +
+                              (selectedScenario?.id === scenario.id
+                                ? 'text-white'
+                                : 'text-gray-600')
+                            "></i-lucide>
+                        </div>
+                        <div>
+                          <span [class]="
+                              'text-xs font-semibold px-1.5 py-0.5 rounded-full ' +
+                              getCategoryBadgeColor(scenario.category)
+                            ">{{ getCategoryLabel(scenario.category) }}</span>
+                          <div class="text-xs text-gray-400 mt-0.5">
+                            {{ scenario.scenarioNumber }}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div *ngIf="selectedScenario?.id === scenario.id" class="text-indigo-600">
+                        <i-lucide name="chevron-right" class="w-4 h-4"></i-lucide>
+                      </div>
+                    </div>
+
+                    <h4 class="text-sm font-bold text-gray-900 mb-1 line-clamp-2">
+                      {{ scenario.title }}
+                    </h4>
+                    <p class="text-xs text-gray-600 mb-2 line-clamp-1">
+                      {{ scenario.summary }}
+                    </p>
+
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-medium px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-600">
+                        <i-lucide name="book-open" class="w-3 h-3 inline mr-0.5"></i-lucide>
+                        {{ scenario?.relatedLaws?.length || 0 }} điều luật
+                      </span>
+                      <span class="text-xs text-gray-400">
+                        <i-lucide name="calendar" class="w-3 h-3 inline mr-0.5"></i-lucide>
+                        {{ formatDate(scenario.updatedAt) }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Loading More Indicator -->
+                  <div *ngIf="filterLoading$ | async" class="p-4 text-center">
+                    <div class="inline-flex items-center gap-2">
+                      <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin">
+                      </div>
+                      <span class="text-sm text-gray-600">Đang tải...</span>
+                    </div>
+                  </div>
+
+                  <!-- Empty State -->
+                  <div *ngIf="
+                      (filteredScenarios$ | async)?.length === 0 &&
+                      !(filterLoading$ | async)
+                    " class="p-6 text-center">
+                    <i-lucide name="help-circle" class="w-10 h-10 text-gray-400 mx-auto mb-3"></i-lucide>
+                    <p class="text-sm text-gray-600">
+                      Không tìm thấy tình huống nào
+                    </p>
+                    <button (click)="clearFilters()"
+                      class="mt-4 text-sm text-indigo-600 hover:text-indigo-800 font-medium">
+                      Xóa bộ lọc
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+
+            <!-- ============ PRECEDENT TAB ============ -->
+            <ng-container *ngIf="activeTab === 'precedent'">
+              <!-- Precedent Filter -->
+              <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4">
+                <div class="flex items-center justify-between cursor-pointer" (click)="toggleFilter()">
+                  <h3 class="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
+                    <i-lucide name="filter" class="w-4 h-4 text-gray-400"></i-lucide>
+                    Lọc án lệ
+                  </h3>
+                  <button class="p-1 hover:bg-gray-100 rounded-md transition-all duration-200">
+                    <i-lucide [name]="isFilterOpen ? 'chevron-up' : 'chevron-down'"
+                      class="w-4 h-4 text-gray-500"></i-lucide>
+                  </button>
+                </div>
+
+                <!-- Filter Precedent -->
+                <div *ngIf="isFilterOpen" class="mt-3 space-y-3">
+                  <div [formGroup]="filterPrecedentForm" class="mt-3 space-y-3">
+                    <!-- Search -->
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600 mb-1">Tìm kiếm</label>
+                      <input formControlName="precedentTitle" type="text" placeholder="Nhập tên án lệ..."
+                        class="block w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200" />
+                    </div>
+
+                    <!-- Số án lệ -->
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600 mb-1">Số án lệ</label>
+                      <input formControlName="precedentNumber" type="text" placeholder="VD: 20/2018/AL"
+                        class="block w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200" />
+                    </div>
+                    <!-- Số công bố -->
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600 mb-1">
+                        Số công bố
+                      </label>
+                      <input formControlName="announcementNumber" type="text" placeholder="VD: 269/QĐ-CA"
+                        class="block w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                      <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1.5">Ngày thông qua (từ)</label>
+                        <input formControlName="approvalDateFrom" type="date"
+                          class="w-full px-3 py-1.5 border-2 border-gray-100 rounded-xl text-sm focus:outline-none focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50 transition-all duration-300" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1.5">Ngày thông qua (đến)</label>
+                        <input formControlName="approvalDateTo" type="date"
+                          class="w-full px-3 py-1.5 border-2 border-gray-100 rounded-xl text-sm focus:outline-none focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50 transition-all duration-300" />
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                      <!-- Announcement Date From -->
+                      <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1.5">Ngày công bố (từ)</label>
+                        <input formControlName="announcementDateFrom" type="date"
+                          class="w-full px-3 py-1.5 border-2 border-gray-100 rounded-xl text-sm focus:outline-none focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50 transition-all duration-300" />
+                      </div>
+
+                      <!-- Announcement Date To -->
+                      <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1.5">Ngày công bố (đến)</label>
+                        <input formControlName="announcementDateTo" type="date"
+                          class="w-full px-3 py-1.5 border-2 border-gray-100 rounded-xl text-sm focus:outline-none focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50 transition-all duration-300" />
+                      </div>
+                    </div>
+
+                    <!-- Court Level -->
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600 mb-1">Cấp tòa án</label>
+                      <app-custom-dropdown [items]="selectCourtLevel" [selected]="selectedCortLevelLabel"
+                        (selectedChange)="onCourtLevelChange($event)" widthClass="w-full">
+                      </app-custom-dropdown>
+                    </div>
+
+                    <!-- Filter Status -->
+                    <div *ngIf="hasActivePrecedentFilters()"
+                      class="flex items-center justify-between pt-3 border-t border-gray-200">
+                      <span class="text-xs text-gray-500">{{ precedents.length }} kết quả</span>
+                      <button (click)="clearPrecedentFilters()"
+                        class="text-xs text-indigo-600 hover:text-indigo-800 font-medium flex items-center gap-1">
+                        <i-lucide name="x" class="w-3.5 h-3.5"></i-lucide>
+                        Xóa bộ lọc
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Precedent List -->
+              <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="px-4 py-3 border-b border-gray-200">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-gray-900">
+                      Danh sách án lệ
+                    </h3>
+                    <span class="text-xs text-gray-500">{{ precedents.length }} án lệ</span>
+                  </div>
+
+                  <div class="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
+                    <div class="text-xs text-gray-500">
+                      Hiển thị
+                      {{ precedentPageInfo?.numberOfElements ?? 0 }}/{{
+                      precedentPageInfo?.totalElements ?? 0
+                      }}
+                      &middot; Trang {{ preCurrentPage }}/{{
+                      precedentPageInfo?.totalPages ?? 0
+                      }}
+                    </div>
+
+                    <div class="flex items-center gap-1">
+                      <button (click)="onPageChange(preCurrentPage - 1)"
+                        class="p-1 rounded-md transition-all duration-200 border border-gray-200"
+                        [ngClass]="preCurrentPage === 1 ? '' : 'hover:bg-gray-100'"
+                        [disabled]="(preCurrentPage === 1)">
+                        <i-lucide name="chevron-left" class="w-3.5 h-3.5 text-gray-600"></i-lucide>
+                      </button>
+
+                      <button (click)="onPageChange(preCurrentPage + 1)"
+                        class="p-1 rounded-md transition-all duration-200 border border-gray-200"
+                        [ngClass]="(precedentPageInfo?.last || (precedentPageInfo?.totalPages ?? 0) === 0) ? '' : 'hover:bg-gray-100'"
+                        [disabled]="precedentPageInfo?.last || (precedentPageInfo?.totalPages ?? 0) === 0">
+                        <i-lucide name="chevron-right" class="w-3.5 h-3.5 text-gray-600"></i-lucide>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="max-h-[calc(100vh-340px)] overflow-y-auto">
+                  <!-- Loading -->
+                  <div *ngIf="precedentLoading" class="p-4 text-center">
+                    <div class="inline-flex items-center gap-2">
+                      <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin">
+                      </div>
+                      <span class="text-sm text-gray-600">Đang tải...</span>
+                    </div>
+                  </div>
+
+                  <!-- Precedent Items -->
+                  <div *ngFor="let precedent of precedents" [attr.data-id]="precedent.id" class="precedent-sidebar-item" (click)="selectPrecedent(precedent)" [class]="
+                      'cursor-pointer px-4 py-3 border-b border-gray-100 hover:bg-gray-50 transition-all duration-200 ' +
+                      (selectedPrecedent?.id === precedent.id
+                        ? 'bg-gradient-to-r from-indigo-50 to-purple-50 border-l-4 border-l-indigo-500'
+                        : '')
+                    ">
+                    <div class="flex items-start justify-between mb-2">
+                      <div class="flex items-center gap-2">
+                        <div [class]="
+                            'w-8 h-8 rounded-lg flex items-center justify-center bg-gradient-to-br ' +
+                            (selectedPrecedent?.id === precedent.id
+                              ? getCourtLevelColor(precedent.courtLevel)
+                              : 'from-gray-100 to-gray-200')
+                          ">
+                          <i-lucide [name]="getCourtLevelIcon(precedent.courtLevel)" [class]="
+                              'w-4 h-4 ' +
+                              (selectedPrecedent?.id === precedent.id
+                                ? 'text-white'
+                                : 'text-gray-600')
+                            "></i-lucide>
+                        </div>
+                        <div>
+                          <span [class]="
+                              'text-xs font-semibold px-1.5 py-0.5 rounded-full ' +
+                              getCourtLevelBadgeColor(precedent.courtLevel)
+                            ">{{
+                            getCourtLevelLabel(precedent.courtLevel)
+                            }}</span>
+                          <div class="text-xs text-gray-400 mt-0.5">
+                            {{ precedent.precedentNumber }}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div *ngIf="selectedPrecedent?.id === precedent.id" class="text-indigo-600">
+                        <i-lucide name="chevron-right" class="w-4 h-4"></i-lucide>
+                      </div>
+                    </div>
+
+                    <h4 class="text-sm font-bold text-gray-900 mb-1 line-clamp-2">
+                      {{ precedent.title }}
+                    </h4>
+                  </div>
+
+                  <!-- Empty State -->
+                  <div *ngIf="precedents.length === 0 && !precedentLoading" class="p-6 text-center">
+                    <i-lucide name="gavel" class="w-10 h-10 text-gray-400 mx-auto mb-3"></i-lucide>
+                    <p class="text-sm text-gray-600">
+                      Không tìm thấy án lệ nào
+                    </p>
+                    <button *ngIf="hasActivePrecedentFilters()" (click)="clearPrecedentFilters()"
+                      class="mt-4 text-sm text-indigo-600 hover:text-indigo-800 font-medium">
+                      Xóa bộ lọc
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+
+        <!-- Right Content -->
+        <div class="lg:w-2/3">
+          <!-- ============ SCENARIO DETAIL ============ -->
+          <ng-container *ngIf="activeTab === 'scenario'">
+            <div *ngIf="selectedScenario" class="scenario-content" #scenarioContent>
+              <!-- Scenario Header -->
+              <div class="bg-gradient-to-r rounded-2xl p-8 mb-8 text-white shadow-xl" [ngClass]="
+                  'bg-gradient-to-r ' +
+                  getCategoryColor(selectedScenario.category)
+                ">
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                  <div class="flex-1">
+                    <div
+                      class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 mb-4">
+                      <i-lucide [name]="getCategoryIcon(selectedScenario.category)" class="w-4 h-4"></i-lucide>
+                      <span class="text-sm font-medium">{{
+                        getCategoryLabel(selectedScenario.category)
+                        }}</span>
+                    </div>
+
+                    <h2 class="text-3xl font-bold mb-4 text-justify">
+                      {{ selectedScenario.title }}
+                    </h2>
+
+                    <div class="flex flex-wrap items-center gap-4 mb-6">
+                      <span class="text-sm font-semibold px-3 py-1 rounded-full bg-white/20">
+                        <i-lucide name="hash" class="w-3 h-3 inline mr-1"></i-lucide>
+                        {{ selectedScenario.scenarioNumber }}
+                      </span>
+                      <span class="text-sm font-semibold px-3 py-1 rounded-full bg-white/20">
+                        <i-lucide name="calendar" class="w-3 h-3 inline mr-1"></i-lucide>
+                        Cập nhật: {{ formatDate(selectedScenario.updatedAt) }}
+                      </span>
+                    </div>
+
+                    <p class="text-white/90 mb-6 leading-relaxed">
+                      {{ selectedScenario.summary }}
+                    </p>
+                  </div>
+
+                  <!-- Top-right actions + stats -->
+                  <div class="min-w-[200px] space-y-3">
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                      <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                          <span class="text-white/70">Mã số</span>
+                          <span class="font-bold">{{
+                            selectedScenario.scenarioNumber
+                            }}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                          <span class="text-white/70">Ngày tạo</span>
+                          <span class="font-bold">{{
+                            formatDate(selectedScenario.createdAt)
+                            }}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                          <span class="text-white/70">Điều luật</span>
+                          <span class="font-bold">{{
+                            selectedScenario.relatedLaws.length || 0
+                            }}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button *ngIf="currentUserId" (click)="saveScenarioBookmark(selectedScenario.id)"
+                      [disabled]="(bookmarkSaving$ | async) ?? false"
+                      class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-indigo-900 text-sm font-semibold transition-all duration-200 shadow-lg shadow-amber-900/20 disabled:opacity-60 disabled:cursor-not-allowed">
+                      <i-lucide name="book-marked" class="w-4 h-4"></i-lucide>
+                      Lưu tình huống
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Scenario Details -->
+              <div class="space-y-8">
+                <!-- Situation Description -->
+                <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+                  <div class="border-b border-gray-200 p-6">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-10 h-10 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-xl flex items-center justify-center">
+                        <i-lucide name="help-circle" class="w-5 h-5 text-indigo-600"></i-lucide>
+                      </div>
+                      <h3 class="text-xl font-semibold text-gray-900">
+                        Mô tả tình huống
+                      </h3>
+                    </div>
+                  </div>
+                  <div class="p-8">
+                    <div class="prose max-w-none" [innerHTML]="
+                        formatContent(selectedScenario.situationDescription)
+                      "></div>
+                  </div>
+                </div>
+
+                <!-- Legal Question -->
+                <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+                  <div class="border-b border-gray-200 p-6">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-10 h-10 bg-gradient-to-br from-yellow-100 to-amber-100 rounded-xl flex items-center justify-center">
+                        <i-lucide name="help-circle" class="w-5 h-5 text-yellow-600"></i-lucide>
+                      </div>
+                      <h3 class="text-xl font-semibold text-gray-900">
+                        Câu hỏi pháp lý
+                      </h3>
+                    </div>
+                  </div>
+                  <div class="p-8">
+                    <p class="text-gray-700 text-lg font-medium text-justify" [innerHTML]="
+                        formatContent(selectedScenario.legalQuestion)
+                      "></p>
+                  </div>
+                </div>
+
+                <!-- Legal Analysis -->
+                <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+                  <div class="border-b border-gray-200 p-6">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-10 h-10 bg-gradient-to-br from-blue-100 to-cyan-100 rounded-xl flex items-center justify-center">
+                        <i-lucide name="scale" class="w-5 h-5 text-blue-600"></i-lucide>
+                      </div>
+                      <h3 class="text-xl font-semibold text-gray-900">
+                        Phân tích pháp lý
+                      </h3>
+                    </div>
+                  </div>
+                  <div class="p-8">
+                    <div class="prose max-w-none" [innerHTML]="
+                        formatContent(selectedScenario.legalAnalysis)
+                      "></div>
+                  </div>
+                </div>
+
+                <!-- Answer -->
+                <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+                  <div class="border-b border-gray-200 p-6">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-10 h-10 bg-gradient-to-br from-green-100 to-emerald-100 rounded-xl flex items-center justify-center">
+                        <i-lucide name="check-circle" class="w-5 h-5 text-green-600"></i-lucide>
+                      </div>
+                      <h3 class="text-xl font-semibold text-gray-900">
+                        Giải đáp
+                      </h3>
+                    </div>
+                  </div>
+                  <div class="p-8">
+                    <div class="bg-green-50 border border-green-200 rounded-xl p-6">
+                      <p class="text-gray-800 leading-relaxed text-justify"
+                        [innerHTML]="formatContent(selectedScenario.answer)"></p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Related Laws -->
+                <div *ngIf="selectedScenario.relatedLaws.length"
+                  class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+                  <div class="border-b border-gray-200 p-6">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="w-10 h-10 bg-gradient-to-br from-purple-100 to-pink-100 rounded-xl flex items-center justify-center">
+                          <i-lucide name="book-open" class="w-5 h-5 text-purple-600"></i-lucide>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900">
+                          Điều luật liên quan
+                        </h3>
+                      </div>
+                      <span class="text-sm text-gray-500">{{ selectedScenario.relatedLaws.length }} điều
+                        luật</span>
+                    </div>
+                  </div>
+                  <div class="p-6">
+                    <div class="space-y-3">
+                      <div *ngFor="let law of selectedScenario.relatedLaws"
+                        class="flex items-center gap-3 bg-gray-50 hover:bg-blue-50 hover:border-blue-300 rounded-xl p-4 transition-all duration-300 cursor-pointer border border-transparent"
+                        (click)="viewLawDetail(law)">
+                        <div
+                          class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                          <i-lucide [name]="getLawTypeIcon(law.type)" class="w-5 h-5 text-white"></i-lucide>
+                        </div>
+                        <div class="flex-1">
+                          <div class="font-medium text-gray-900">
+                            {{ law.displayText }}
+                          </div>
+                        </div>
+                        <i-lucide name="external-link" class="w-4 h-4 text-blue-600 flex-shrink-0"></i-lucide>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- No Scenario Selected State -->
+            <div *ngIf="
+                !selectedScenario && (filteredScenarios$ | async)?.length === 0
+              " class="text-center py-16">
+              <div class="max-w-md mx-auto">
+                <div
+                  class="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <i-lucide name="search" class="w-10 h-10 text-gray-400"></i-lucide>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-3">
+                  Không tìm thấy tình huống
+                </h3>
+                <p class="text-gray-600 mb-8">
+                  Không có tình huống nào phù hợp với bộ lọc của bạn.
+                </p>
+                <button (click)="clearFilters()"
+                  class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-3 rounded-xl hover:shadow-lg transition-all duration-300 font-medium">
+                  Xóa bộ lọc
+                </button>
+              </div>
+            </div>
+
+            <!-- Empty Selection State -->
+            <div *ngIf="
+                !selectedScenario &&
+                ((filteredScenarios$ | async)?.length ?? 0) > 0
+              " class="text-center py-16">
+              <div class="max-w-md mx-auto">
+                <div
+                  class="w-20 h-20 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <i-lucide name="help-circle" class="w-10 h-10 text-indigo-400"></i-lucide>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-3">
+                  Chọn một tình huống để xem chi tiết
+                </h3>
+                <p class="text-gray-600 mb-8">
+                  Vui lòng chọn một tình huống từ danh sách bên trái.
+                </p>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- ============ PRECEDENT DETAIL ============ -->
+          <ng-container *ngIf="activeTab === 'precedent'">
+            <div *ngIf="selectedPrecedent" class="precedent-content">
+              <!-- Precedent Header -->
+              <div class="bg-gradient-to-r rounded-2xl p-8 mb-8 text-white shadow-xl" [ngClass]="
+                  'bg-gradient-to-r ' +
+                  getCourtLevelColor(selectedPrecedent.courtLevel)
+                ">
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                  <div class="flex-1">
+                    <div
+                      class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 mb-4">
+                      <i-lucide [name]="getCourtLevelIcon(selectedPrecedent.courtLevel)" class="w-4 h-4"></i-lucide>
+                      <span class="text-sm font-medium">{{
+                        getCourtLevelLabel(selectedPrecedent.courtLevel)
+                        }}</span>
+                    </div>
+
+                    <h2 class="text-3xl font-bold mb-4 text-justify">
+                      {{ selectedPrecedent.title }}
+                    </h2>
+
+                    <div class="flex flex-wrap items-center gap-4 mb-6">
+                      <span class="text-sm font-semibold px-3 py-1 rounded-full bg-white/20">
+                        <i-lucide name="hash" class="w-3 h-3 inline mr-1"></i-lucide>
+                        {{ selectedPrecedent.precedentNumber }}
+                      </span>
+                      <span *ngIf="selectedPrecedent.approvalDate"
+                        class="text-sm font-semibold px-3 py-1 rounded-full bg-white/20">
+                        <i-lucide name="calendar" class="w-3 h-3 inline mr-1"></i-lucide>
+                        Phê duyệt:
+                        {{ formatDate(selectedPrecedent.approvalDate) }}
+                      </span>
+                      <span *ngIf="selectedPrecedent.announcementDate"
+                        class="text-sm font-semibold px-3 py-1 rounded-full bg-white/20">
+                        <i-lucide name="calendar" class="w-3 h-3 inline mr-1"></i-lucide>
+                        Công bố:
+                        {{ formatDate(selectedPrecedent.announcementDate) }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="min-w-[220px] self-stretch flex flex-col justify-between gap-3">
+                    <!-- Stats Card -->
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                      <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                          <span class="text-white/70">Số án lệ</span>
+                          <span class="font-bold">{{
+                            selectedPrecedent.precedentNumber
+                            }}</span>
+                        </div>
+                        <div *ngIf="selectedPrecedent.announcementNumber" class="flex items-center justify-between">
+                          <span class="text-white/70">Số công bố</span>
+                          <span class="font-bold">{{
+                            selectedPrecedent.announcementNumber
+                            }}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                          <span class="text-white/70">Cấp tòa án</span>
+                          <span class="font-bold">{{
+                            getCourtLevelLabel(selectedPrecedent.courtLevel)
+                            }}</span>
+                        </div>
+                        <div *ngIf="selectedPrecedent.caseReference" class="flex items-center justify-between">
+                          <span class="text-white/70">Vụ án</span>
+                          <span class="font-bold text-right max-w-[120px] truncate"
+                            [title]="selectedPrecedent.caseReference">{{ selectedPrecedent.caseReference }}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button *ngIf="currentUserId" (click)="savePrecedentBookmark(selectedPrecedent.id)"
+                      [disabled]="(bookmarkSaving$ | async) ?? false"
+                      class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 border border-amber-100 text-indigo-900 text-sm font-semibold transition-all duration-200 shadow-lg shadow-amber-900/20 disabled:opacity-60 disabled:cursor-not-allowed">
+                      <i-lucide name="book-marked" class="w-4 h-4"></i-lucide>
+                      Lưu án lệ
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Precedent Details -->
+              <div class="space-y-8">
+                <!-- Summary -->
+                <div class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+                  <div class="border-b border-gray-200 p-6">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-10 h-10 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-xl flex items-center justify-center">
+                        <i-lucide name="file-text" class="w-5 h-5 text-indigo-600"></i-lucide>
+                      </div>
+                      <h3 class="text-xl font-semibold text-gray-900">
+                        Tóm tắt
+                      </h3>
+                    </div>
+                  </div>
+                  <div class="p-8">
+                    <div class="text-gray-700 leading-relaxed text-justify text-dark"
+                      [innerHTML]="formatContent(selectedPrecedent.summary)"></div>
+                  </div>
+                </div>
+
+                <!-- Content -->
+                <div *ngIf="selectedPrecedent.content"
+                  class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+                  <div class="border-b border-gray-200 p-6">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-10 h-10 bg-gradient-to-br from-blue-100 to-cyan-100 rounded-xl flex items-center justify-center">
+                        <i-lucide name="book-open" class="w-5 h-5 text-blue-600"></i-lucide>
+                      </div>
+                      <h3 class="text-xl font-semibold text-gray-900">
+                        Nội dung án lệ
+                      </h3>
+                    </div>
+                  </div>
+                  <div class="p-8">
+                    <div class="prose max-w-none text-gray-700 leading-relaxed text-justify"
+                      [innerHTML]="formatContent(selectedPrecedent.content)"></div>
+                  </div>
+                </div>
+
+                <!-- Content Position -->
+                <div *ngIf="selectedPrecedent.contentPosition"
+                  class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+                  <div class="border-b border-gray-200 p-6">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-10 h-10 bg-gradient-to-br from-amber-100 to-yellow-100 rounded-xl flex items-center justify-center">
+                        <i-lucide name="map-pin" class="w-5 h-5 text-amber-600"></i-lucide>
+                      </div>
+                      <h3 class="text-xl font-semibold text-gray-900">
+                        Vị trí nội dung
+                      </h3>
+                    </div>
+                  </div>
+                  <div class="p-8">
+                    <div class="text-gray-700 leading-relaxed text-justify"
+                      [innerHTML]="formatContent(selectedPrecedent.contentPosition)"></div>
+                  </div>
+                </div>
+
+                <!-- Legal Analysis -->
+                <div *ngIf="selectedPrecedent.legalAnalysis"
+                  class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+                  <div class="border-b border-gray-200 p-6">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-10 h-10 bg-gradient-to-br from-purple-100 to-pink-100 rounded-xl flex items-center justify-center">
+                        <i-lucide name="scale" class="w-5 h-5 text-purple-600"></i-lucide>
+                      </div>
+                      <h3 class="text-xl font-semibold text-gray-900">
+                        Phân tích pháp lý
+                      </h3>
+                    </div>
+                  </div>
+                  <div class="p-8">
+                    <!-- Sửa: legalAnalysis thành innerHTML -->
+                    <div class="prose max-w-none text-gray-700 leading-relaxed text-justify"
+                      [innerHTML]="formatContent(selectedPrecedent.legalAnalysis)"></div>
+                  </div>
+                </div>
+
+                <!-- Judgment Content -->
+                <div *ngIf="selectedPrecedent.judgmentContent"
+                  class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+                  <div class="border-b border-gray-200 p-6">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-10 h-10 bg-gradient-to-br from-green-100 to-emerald-100 rounded-xl flex items-center justify-center">
+                        <i-lucide name="check-circle" class="w-5 h-5 text-green-600"></i-lucide>
+                      </div>
+                      <h3 class="text-xl font-semibold text-gray-900">
+                        Nội dung phán quyết
+                      </h3>
+                    </div>
+                  </div>
+                  <div class="p-8">
+                    <div class="bg-green-50 border border-green-200 rounded-xl p-6">
+                      <div class="text-gray-800 leading-relaxed text-justify"
+                        [innerHTML]="formatContent(selectedPrecedent.judgmentContent)"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Legal Provisions -->
+                <div *ngIf="selectedPrecedent.legalProvisions"
+                  class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+                  <div class="border-b border-gray-200 p-6">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-10 h-10 bg-gradient-to-br from-red-100 to-orange-100 rounded-xl flex items-center justify-center">
+                        <i-lucide name="bookmark" class="w-5 h-5 text-red-600"></i-lucide>
+                      </div>
+                      <h3 class="text-xl font-semibold text-gray-900">
+                        Căn cứ pháp lý
+                      </h3>
+                    </div>
+                  </div>
+                  <div class="p-8">
+                    <!-- Sửa: legalProvisions thành innerHTML -->
+                    <div class="text-gray-700 leading-relaxed text-justify"
+                      [innerHTML]="formatContent(selectedPrecedent.legalProvisions)"></div>
+                  </div>
+                </div>
+
+                <!-- Keywords & Case Reference -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <!-- Keywords -->
+                  <div *ngIf="selectedPrecedent.keywords"
+                    class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+                    <div class="border-b border-gray-200 p-6">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="w-10 h-10 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-xl flex items-center justify-center">
+                          <i-lucide name="tag" class="w-5 h-5 text-blue-600"></i-lucide>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900">
+                          Từ khóa
+                        </h3>
+                      </div>
+                    </div>
+                    <div class="p-6">
+                      <!-- Sửa: keywords thành innerHTML -->
+                      <div class="flex flex-wrap gap-2" [innerHTML]="formatContent(selectedPrecedent.keywords)"></div>
+                    </div>
+                  </div>
+
+                  <!-- Case Reference -->
+                  <div *ngIf="selectedPrecedent.caseReference"
+                    class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
+                    <div class="border-b border-gray-200 p-6">
+                      <div class="flex items-center gap-3">
+                        <div
+                          class="w-10 h-10 bg-gradient-to-br from-teal-100 to-cyan-100 rounded-xl flex items-center justify-center">
+                          <i-lucide name="gavel" class="w-5 h-5 text-teal-600"></i-lucide>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900">
+                          Vụ án tham chiếu
+                        </h3>
+                      </div>
+                    </div>
+                    <div class="p-6">
+                      <p class="text-gray-700 leading-relaxed">
+                        {{ selectedPrecedent.caseReference }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- No Precedent Selected State -->
+            <div *ngIf="
+                !selectedPrecedent &&
+                precedents.length === 0 &&
+                !precedentLoading
+              " class="text-center py-16">
+              <div class="max-w-md mx-auto">
+                <div
+                  class="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <i-lucide name="search" class="w-10 h-10 text-gray-400"></i-lucide>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-3">
+                  Không tìm thấy án lệ
+                </h3>
+                <p class="text-gray-600 mb-8">
+                  Không có án lệ nào phù hợp với bộ lọc của bạn.
+                </p>
+                <button *ngIf="hasActivePrecedentFilters()" (click)="clearPrecedentFilters()"
+                  class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-3 rounded-xl hover:shadow-lg transition-all duration-300 font-medium">
+                  Xóa bộ lọc
+                </button>
+              </div>
+            </div>
+
+            <!-- Empty Precedent Selection State -->
+            <div *ngIf="!selectedPrecedent && precedents.length > 0" class="text-center py-16">
+              <div class="max-w-md mx-auto">
+                <div
+                  class="w-20 h-20 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <i-lucide name="gavel" class="w-10 h-10 text-indigo-400"></i-lucide>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900 mb-3">
+                  Chọn một án lệ để xem chi tiết
+                </h3>
+                <p class="text-gray-600 mb-8">
+                  Vui lòng chọn một án lệ từ danh sách bên trái.
+                </p>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <app-footer></app-footer>
+</div>

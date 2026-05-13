@@ -1,0 +1,62 @@
+.line-chart {
+  width: 100%;
+  border-radius: 14px;
+  background: #ffffff;
+  animation: lineChartFadeIn 360ms ease-out;
+}
+
+.line-chart__title {
+  margin-bottom: 12px;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.line-chart__fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.line-chart__chart {
+  display: block;
+  animation: lineChartPopIn 460ms ease-out;
+  transform-origin: center;
+}
+
+.line-chart--empty {
+  opacity: 0.9;
+}
+
+@keyframes lineChartFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lineChartPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line-chart,
+  .line-chart__chart {
+    animation: none;
+  }
+}

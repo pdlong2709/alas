@@ -1,0 +1,11 @@
+/* Custom textarea focus styles */
+:host ::ng-deep textarea:focus {
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+}
+
+/* Smooth transitions for form fields */
+:host ::ng-deep input,
+:host ::ng-deep select,
+:host ::ng-deep textarea {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}

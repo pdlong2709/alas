@@ -1,0 +1,19 @@
+.animate-gradient-x {
+  background-size: 200% 200%;
+  animation: gradientMove 3s linear infinite;
+}
+
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-arrow {
+  animation: arrowMove 1.5s infinite;
+}
+
+@keyframes arrowMove {
+  0%,100% { transform: translateX(0); }
+  50% { transform: translateX(6px); }
+}

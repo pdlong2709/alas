@@ -1,0 +1,157 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50">
+	<main class="pb-8 mb-8">
+		<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+			<div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 rounded-3xl shadow-2xl overflow-hidden relative mb-8">
+				<div class="absolute inset-0 opacity-10">
+					<div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+					<div class="absolute -bottom-24 -left-24 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+				</div>
+
+				<div class="relative p-8 lg:p-10 flex flex-col gap-6">
+					<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+						<div class="flex items-center gap-4 text-white">
+							<div class="p-3 bg-white/20 rounded-2xl backdrop-blur-sm">
+								<i-lucide name="file-text" class="w-8 h-8"></i-lucide>
+							</div>
+							<div>
+								<h1 class="text-2xl lg:text-3xl font-bold">{{ pageTitle }}</h1>
+								<p class="text-white/85 mt-1">{{ pageSubtitle }}</p>
+							</div>
+						</div>
+						<div class="flex items-center gap-2">
+							<button
+								(click)="goToHome()"
+								class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-white/20 hover:bg-white/20 transition-colors duration-200 text-white cursor-pointer"
+							>
+								<i-lucide name="home" class="w-4 h-4"></i-lucide>
+								<span class="text-sm font-medium">Trang chủ</span>
+							</button>
+							<button
+								(click)="goBack()"
+								class="flex items-center gap-2 bg-white text-indigo-700 px-4 py-2.5 rounded-xl hover:shadow-lg transition-all duration-200 font-medium cursor-pointer"
+							>
+								<i-lucide name="arrow-left" class="w-4 h-4"></i-lucide>
+								<span class="text-sm">Quay lại</span>
+							</button>
+						</div>
+					</div>
+
+					<div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-2 w-full md:w-fit">
+						<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+							<button
+								(click)="setPolicyType('PRIVACY_POLICY')"
+								[class]="'px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-300 flex items-center gap-2 justify-center ' +
+										(policyType === 'PRIVACY_POLICY'
+											? 'bg-white text-indigo-700 shadow-lg'
+											: 'text-white hover:bg-white/15')"
+							>
+								<i-lucide name="shield" class="w-4 h-4"></i-lucide>
+								Chính sách bảo mật
+							</button>
+							<button
+								(click)="setPolicyType('TERM_OF_SERVICE')"
+								[class]="'px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-300 flex items-center gap-2 justify-center ' +
+										(policyType === 'TERM_OF_SERVICE'
+											? 'bg-white text-indigo-700 shadow-lg'
+											: 'text-white hover:bg-white/15')"
+							>
+								<i-lucide name="file-text" class="w-4 h-4"></i-lucide>
+								Điều khoản sử dụng
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+				<div class="px-6 py-5 border-b border-gray-100 flex items-center gap-2">
+					<i-lucide name="sparkles" class="w-5 h-5 text-indigo-600"></i-lucide>
+					<h2 class="text-base font-semibold text-gray-900">Thông tin chính sách</h2>
+					<span class="ml-2 text-xs px-2 py-1 rounded-full border"
+						[class]="policyType === 'PRIVACY_POLICY' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-cyan-50 text-cyan-700 border-cyan-200'">
+						{{ policyType === 'PRIVACY_POLICY' ? 'Chính sách bảo mật' : 'Điều khoản sử dụng' }}
+					</span>
+				</div>
+
+				<form [formGroup]="createPolicyForm" class="p-6 lg:p-8 space-y-6" (ngSubmit)="createPolicy()">
+					<div>
+						<label class="block text-sm font-medium text-gray-700 mb-2">Tiêu đề <span class="text-red-500">*</span></label>
+						<input
+							formControlName="title"
+							type="text"
+							placeholder="Nhập tiêu đề chính sách"
+							class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+						/>
+						@if (formErrors['title']) {
+							<p class="mt-2 text-sm text-red-600">{{ formErrors['title'] }}</p>
+						}
+					</div>
+
+					<div>
+						<label class="block text-sm font-medium text-gray-700 mb-2">Phiên bản <span class="text-red-500">*</span></label>
+						<input
+							formControlName="version"
+							type="text"
+							placeholder="VD: 1.0"
+							class="w-full md:w-72 px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+						/>
+						@if (formErrors['version']) {
+							<p class="mt-2 text-sm text-red-600">{{ formErrors['version'] }}</p>
+						}
+					</div>
+
+					<div>
+						<label class="block text-sm font-medium text-gray-700 mb-2">Nội dung <span class="text-red-500">*</span></label>
+						<!-- <textarea
+							formControlName="content"
+							rows="14"
+							placeholder="Nhập nội dung chi tiết..."
+							class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-y leading-relaxed"
+						></textarea> -->
+						<editor formControlName="content" [init]="{
+							base_url: '/tinymce',
+							suffix: '.min',
+							plugins: 'lists link table wordcount autoresize',
+							toolbar: 'undo redo | bold italic underline strikethrough | bullist numlist | link table | removeformat',
+							menubar: false,
+							branding: false,
+							elementpath: false,
+							min_height: 200,
+							autoresize_bottom_margin: 16,
+							placeholder: 'Nhập nội dung chi tiết...',
+							content_style: 'body { font-family: Inter, sans-serif; font-size: 14px; }'
+						}"></editor>
+						@if (formErrors['content']) {
+							<p class="mt-2 text-sm text-red-600">{{ formErrors['content'] }}</p>
+						}
+					</div>
+
+					<div class="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-800 leading-relaxed">
+						<p class="font-semibold">Lưu ý:</p>
+						<p>- Trường bắt buộc: Tiêu đề, Phiên bản, Nội dung.</p>
+						<p>- Version không được trùng với policy đang có hiệu lực hoặc hết hạn.</p>
+					</div>
+
+					<div class="px-0 pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+						<button
+							(click)="clearForm()"
+							type="button"
+							class="px-4 py-2 rounded-lg border border-gray-300 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+						>
+							Làm mới form
+						</button>
+
+						<button
+							type="submit"
+							[disabled]="isLoading"
+							class="px-5 py-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-sm font-medium hover:shadow-lg hover:shadow-indigo-200 transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2"
+						>
+							<i-lucide name="save" class="w-4 h-4"></i-lucide>
+							{{ isLoading ? 'Đang tạo...' : 'Tạo bản nháp' }}
+						</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</main>
+</div>

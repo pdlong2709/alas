@@ -1,0 +1,35 @@
+<div *ngIf="shouldShow" class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
+    <p class="text-sm text-gray-500">
+        Trang {{ pageInfo ? currentPage : '0' }} / {{ pageInfo?.totalPages ?? '0' }}
+    </p>
+    <div class="flex items-center gap-1">
+        @if(displayFirstLastButtons) {
+        <button (click)="goToPage(1)" [disabled]="currentPage === 1"
+            class="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150">
+            <i-lucide name="chevrons-left" class="w-4 h-4 text-gray-600"></i-lucide>
+        </button>
+        }
+
+        <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1"
+            class="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150">
+            <i-lucide name="chevron-left" class="w-4 h-4 text-gray-600"></i-lucide>
+        </button>
+        <button *ngFor="let page of activePagesToDisplay" (click)="goToPage(page)" [class]="'px-3.5 py-2 rounded-lg text-sm font-medium '
+                + (page === currentPage
+                  ? backgroundColor + ' text-white shadow-sm'
+                  : 'text-gray-600 hover:bg-gray-50 border border-gray-200')">
+            {{ page }}
+        </button>
+        <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage >= (pageInfo?.totalPages ?? 0)"
+            class="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150">
+            <i-lucide name="chevron-right" class="w-4 h-4 text-gray-600"></i-lucide>
+        </button>
+
+        @if(displayFirstLastButtons) {
+        <button (click)="goToPage(pageInfo?.totalPages ?? 1)" [disabled]="currentPage >= (pageInfo?.totalPages ?? 0)"
+            class="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150">
+            <i-lucide name="chevrons-right" class="w-4 h-4 text-gray-600"></i-lucide>
+        </button>
+        }
+    </div>
+</div>

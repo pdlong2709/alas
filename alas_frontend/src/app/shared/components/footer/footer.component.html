@@ -1,0 +1,133 @@
+<footer class="bg-gray-900 text-white pt-16 pb-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+      <!-- Brand -->
+      <div class="space-y-4">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center">
+            <img
+              src="/logo1.png"
+              class="w-10 h-10 transition-transform group-hover:rotate-6 group-hover:scale-110"
+            />
+          </div>
+          <div>
+            <h2 class="text-xl font-bold">ALAS</h2>
+            <p class="text-sm text-gray-400">Trợ lý Pháp lý AI</p>
+          </div>
+        </div>
+        <p class="text-gray-400 text-sm leading-relaxed">
+          Hệ thống tra cứu và tư vấn pháp luật lao động Việt Nam dựa trên AI —
+          chính xác, cập nhật và đáng tin cậy.
+        </p>
+        <div class="space-y-2">
+          <div
+            *ngFor="let badge of trustBadges"
+            class="flex items-center gap-2"
+          >
+            <i-lucide
+              [name]="badge.icon"
+              class="w-4 h-4 text-green-400"
+            ></i-lucide>
+            <span class="text-xs text-gray-400">{{ badge.text }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick links -->
+      <div>
+        <h3
+          class="text-sm font-semibold uppercase tracking-widest text-gray-300 mb-4"
+        >
+          Liên kết nhanh
+        </h3>
+        <ul class="space-y-2.5">
+          <li *ngFor="let link of quickLinks">
+            <a
+              href="javascript:void(0)"
+              (click)="onScrollTo(link.id)"
+              class="text-gray-400 hover:text-white transition text-sm flex items-center gap-2"
+            >
+              <i-lucide [name]="link.icon" class="w-3.5 h-3.5"></i-lucide>
+              {{ link.label }}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Legal areas - labor law specific -->
+      <div>
+        <h3
+          class="text-sm font-semibold uppercase tracking-widest text-gray-300 mb-4"
+        >
+          Chủ đề pháp luật
+        </h3>
+        <ul class="space-y-2.5">
+          <li *ngFor="let area of legalAreasLinks">
+            <a
+              [href]="area.href"
+              class="text-gray-400 hover:text-white transition text-sm flex items-center gap-2"
+            >
+              <i-lucide [name]="area.icon" class="w-3.5 h-3.5"></i-lucide>
+              {{ area.label }}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div>
+        <h3
+          class="text-sm font-semibold uppercase tracking-widest text-gray-300 mb-4"
+        >
+          Liên hệ
+        </h3>
+        <ul class="space-y-3">
+          <li
+            *ngFor="let contact of contactInfo"
+            class="flex items-center text-gray-400 text-sm gap-2"
+          >
+            <i-lucide
+              [name]="contact.icon"
+              class="w-4 h-4 flex-shrink-0"
+            ></i-lucide>
+
+            <!-- Nếu có link thì dùng a -->
+            <a
+              *ngIf="contact.link; else plainText"
+              [routerLink]="contact.link"
+              class="hover:text-white transition"
+            >
+              {{ contact.text }}
+            </a>
+
+            <!-- Không có link thì giữ nguyên -->
+            <ng-template #plainText>
+              <span>{{ contact.text }}</span>
+            </ng-template>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="border-t border-gray-800 pt-8">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+        <p class="text-gray-400 text-sm">
+          © 2026 ALAS. Tất cả các quyền được bảo lưu.
+        </p>
+        <div class="flex space-x-6">
+          <a
+            href="/termsOfService"
+            class="text-gray-400 hover:text-white transition text-sm"
+            >Điều khoản sử dụng</a
+          >
+          <a
+            href="/privacyPolicy"
+            class="text-gray-400 hover:text-white transition text-sm"
+            >Chính sách bảo mật</a
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

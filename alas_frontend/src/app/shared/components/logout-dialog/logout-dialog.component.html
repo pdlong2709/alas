@@ -1,0 +1,27 @@
+<div class="p-6 max-w-md bg-white rounded-lg">
+  <!-- Title -->
+  <h2 class="text-xl font-semibold text-gray-900 mb-2">{{ data.title }}</h2>
+  
+  <!-- Message -->
+  <p class="text-gray-600 mb-6">{{ data.message }}</p>
+  
+  <!-- Action Buttons -->
+  <div class="flex justify-end space-x-3">
+    <!-- Cancel Button -->
+    <button 
+      mat-button 
+      (click)="onCancel()"
+      class="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition duration-200">
+      {{ data.cancelButtonText || 'Hủy' }}
+    </button>
+    
+    <!-- Confirm Button -->
+    <button 
+      mat-button 
+      [color]="data.confirmButtonColor || 'warn'"
+      (click)="onConfirm()"
+      class="px-4 py-2 rounded-lg transition duration-200 hover:shadow-md">
+      {{ data.confirmButtonText || 'Xác nhận' }}
+    </button>
+  </div>
+</div>

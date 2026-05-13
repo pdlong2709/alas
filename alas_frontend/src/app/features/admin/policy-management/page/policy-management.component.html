@@ -1,0 +1,271 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50">
+
+	<main class="pb-8 mb-8">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+			<div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 rounded-3xl shadow-2xl overflow-hidden relative">
+				<div class="absolute inset-0 opacity-10">
+					<div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+					<div class="absolute -bottom-24 -left-24 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+				</div>
+
+				<div class="relative p-8 lg:p-10">
+					<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+						<div class="flex items-center gap-4">
+							<div class="p-3 bg-white/20 rounded-2xl backdrop-blur-sm">
+								<i-lucide name="shield" class="w-8 h-8 text-white"></i-lucide>
+							</div>
+							<div class="text-white">
+								<h1 class="text-2xl lg:text-3xl font-bold">Quản lý chính sách</h1>
+								<p class="text-white/80 mt-1">Quản lý Chính sách bảo mật và Điều khoản sử dụng theo phiên bản</p>
+							</div>
+						</div>
+						<div class="flex items-center gap-3">
+							<button (click)="goToHome()"
+								class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-white/20 hover:bg-white/20 transition-colors duration-200 text-white cursor-pointer">
+								<lucide-icon name="home" class="w-4 h-4"></lucide-icon>
+								<span class="text-sm font-medium">Trang chủ</span>
+							</button>
+							<button (click)="refreshPolicies()"
+								class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-white/20 hover:bg-white/20 transition-all duration-300 text-white cursor-pointer">
+								<i-lucide name="refresh-cw" class="w-4 h-4"></i-lucide>
+								<span class="text-sm font-medium">Làm mới</span>
+							</button>
+							<button (click)="createPolicy()"
+								class="flex items-center gap-2 bg-white text-teal-700 px-5 py-2.5 rounded-xl hover:shadow-lg transition-all duration-200 font-medium cursor-pointer">
+								<lucide-icon name="plus" class="w-4 h-4"></lucide-icon>
+								<span class="text-sm">Tạo chính sách</span>
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+			<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+				<div class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl hover:shadow-indigo-100/50 transition-all duration-300 hover:-translate-y-1">
+					<div class="flex items-center justify-between mb-3">
+						<div class="w-11 h-11 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200">
+							<i-lucide name="badge-check" class="w-5 h-5 text-white"></i-lucide>
+						</div>
+						<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Phiên bản hiện hành</span>
+					</div>
+					<p class="text-2xl font-bold text-gray-900">{{getActiveTab ? privacyPolicyStatistics?.activeVersion : termsOfServiceStatistics?.activeVersion }}</p>
+					<p class="mt-1.5 text-xs text-gray-400">Hiệu lực từ {{ getActiveTab ? privacyPolicyStatistics?.activeEffectiveFrom : termsOfServiceStatistics?.activeEffectiveFrom | date:'dd/MM/yyyy' }}</p>
+				</div>
+
+				<div class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl hover:shadow-blue-100/50 transition-all duration-300 hover:-translate-y-1">
+					<div class="flex items-center justify-between mb-3">
+						<div class="w-11 h-11 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-200">
+							<i-lucide name="file-text" class="w-5 h-5 text-white"></i-lucide>
+						</div>
+						<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Tổng số</span>
+					</div>
+					<p class="text-2xl font-bold text-gray-900">{{ getActiveTab ? privacyPolicyStatistics?.totalPolicies : termsOfServiceStatistics?.totalTermsOfService }}</p>
+					<p class="mt-1.5 text-xs text-gray-400">Tổng số chính sách trong hệ thống</p>
+				</div>
+
+				<div class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl hover:shadow-amber-100/50 transition-all duration-300 hover:-translate-y-1">
+					<div class="flex items-center justify-between mb-3">
+						<div class="w-11 h-11 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center shadow-lg shadow-amber-200">
+							<i-lucide name="clock3" class="w-5 h-5 text-white"></i-lucide>
+						</div>
+						<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Hết hạn</span>
+					</div>
+					<p class="text-2xl font-bold text-gray-900">{{ getActiveTab ? privacyPolicyStatistics?.totalExpiredPolicies : termsOfServiceStatistics?.totalExpiredTermsOfService }}</p>
+					<p class="mt-1.5 text-xs text-gray-400">Số chính sách đã hết hiệu lực</p>
+				</div>
+
+				<div class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-5 hover:shadow-xl hover:shadow-red-100/50 transition-all duration-300 hover:-translate-y-1">
+					<div class="flex items-center justify-between mb-3">
+						<div class="w-11 h-11 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-red-200">
+							<i-lucide name="trash-2" class="w-5 h-5 text-white"></i-lucide>
+						</div>
+						<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200">Đã xóa</span>
+					</div>
+					<p class="text-2xl font-bold text-gray-900">{{ getActiveTab ? privacyPolicyStatistics?.totalDeletedPolicies : termsOfServiceStatistics?.totalDeletedTermsOfService }}</p>
+					<p class="mt-1.5 text-xs text-gray-400">Số chính sách đã bị xóa</p>
+				</div>
+			</div>
+		</div>
+
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+			<div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-sm border border-gray-100 p-1.5 w-fit">
+				<div class="flex gap-1">
+					<button
+						(click)="setActiveTab('PRIVACY_POLICY')"
+						[class]="'flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 '
+							+ (activeTab === 'PRIVACY_POLICY'
+								? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-200 scale-105'
+								: 'text-gray-600 hover:text-indigo-600 hover:bg-indigo-50')"
+					>
+						Chính sách bảo mật
+					</button>
+
+					<button
+						(click)="setActiveTab('TERM_OF_SERVICE')"
+						[class]="'flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 '
+							+ (activeTab === 'TERM_OF_SERVICE'
+								? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-200 scale-105'
+								: 'text-gray-600 hover:text-indigo-600 hover:bg-indigo-50')"
+					>
+						Điều khoản sử dụng
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+			<div [formGroup]="activeTab === 'PRIVACY_POLICY' ? privacyPolicyFilterForm : termsOfServiceFilterForm" class="relative z-20 bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl border border-gray-100 p-5 space-y-4">
+				<div class="flex flex-col lg:flex-row gap-4">
+					<div class="flex-1 relative">
+						<i-lucide name="search" class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i-lucide>
+						<input
+							type="text"
+							formControlName="searchTerm"
+							placeholder="Tìm theo tiêu đề"
+							class="w-full pl-12 pr-10 py-2 border-2 border-gray-100 rounded-xl text-sm focus:outline-none focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50 transition-all duration-300"
+						/>
+					</div>
+
+					<button
+						*ngIf="isFiltering"
+						(click)="clearFilters()"
+						class="flex items-center gap-2 px-4 py-2 text-sm text-gray-600 hover:text-gray-900 border-2 border-gray-200 rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all duration-300"
+					>
+						Xóa bộ lọc
+					</button>
+				</div>
+				<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+					<div>
+						<label class="block text-xs font-medium text-gray-500 mb-1.5"
+							>Phiên bản</label
+						>
+						<input
+							type="text"
+							formControlName="version"
+							placeholder="VD: 2.1"
+							class="w-full px-4 py-2 border-2 border-gray-100 rounded-xl text-sm focus:outline-none focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50 transition-all duration-300"
+						/>
+					</div>
+					<div>
+						<label class="block text-xs font-medium text-gray-500 mb-1.5"
+							>Ngày hiệu lực (từ)</label
+						>
+						<input
+							type="date"
+							formControlName="effectiveFrom"
+							class="w-full px-4 py-2 border-2 border-gray-100 rounded-xl text-sm focus:outline-none focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50 transition-all duration-300"
+						/>
+					</div>
+					<div>
+						<label class="block text-xs font-medium text-gray-500 mb-1.5"
+							>Ngày hiệu lực (đến)</label
+						>
+						<input
+							type="date"
+							formControlName="effectiveTo"
+							class="w-full px-4 py-2 border-2 border-gray-100 rounded-xl text-sm focus:outline-none focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50 transition-all duration-300"
+						/>
+					</div>
+					<div>
+						<label class="block text-xs font-medium text-gray-500 mb-1.5"
+							>Trạng thái</label
+						>
+						<app-custom-dropdown
+							[items]="policyStatusOptions"
+							[selected]="activeTab === 'PRIVACY_POLICY' ? privacyPolicySelectedStatus : termsOfServiceSelectedStatus"
+							[placeholder]="'Tất cả trạng thái'"
+							(selectedChange)="onStatusChange($event)"
+                    		widthClass="w-full"
+						></app-custom-dropdown>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+			<div class="relative z-10 bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+				<div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+					<p class="text-sm text-gray-600">
+						Hiển thị <span class="font-semibold text-gray-900">{{ pageInfo?.numberOfElements ?? 0 }}</span>
+						trên <span class="font-semibold text-gray-900">{{ pageInfo?.totalElements ?? 0 }}</span> chính sách
+					</p>
+				</div>
+
+				<div class="overflow-x-auto">
+					<app-table
+						[columns]="tableColumns"
+						[data]="getActiveTab ? privacyPolicies : termsOfService"
+						[currentPage]="currentPage"
+						[pageSize]="pageSize"
+						[enableStickyColumns]="true"
+            			[stickyIndexColumn]="true"
+					>
+						<ng-template #customCell let-row="row" let-col="col">
+							@if (col.field === 'status') {
+								<span [class]="'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full border ' + getStatusClass(row.status)">
+									<span class="w-1.5 h-1.5 rounded-full bg-current opacity-70"></span>
+									{{ getStatusLabel(row.status) }}
+								</span>
+							} @else if (col.field === 'actions') {
+								<div class="flex items-center justify-center gap-1">
+									<button
+										(click)="viewPolicy(row)"
+										class="p-1.5 rounded-lg text-teal-600 bg-teal-50 hover:bg-teal-100 transition-colors duration-150 cursor-pointer"
+										title="Xem chi tiết"
+									>
+										<i-lucide name="eye" class="w-4 h-4"></i-lucide>
+									</button>
+									@if(row.status == 'DRAFT'){
+										<button
+											(click)="publishPolicy(row)"
+											class="p-1.5 rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors duration-150 cursor-pointer"
+											title="Đăng tải"
+										>
+											<i-lucide name="upload" class="w-4 h-4"></i-lucide>
+										</button>
+									}
+									@if(row.status == 'DRAFT'){
+										<button
+											(click)="deletePolicy(row)"
+											class="p-1.5 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 transition-colors duration-150 cursor-pointer"
+											title="Xóa"
+										>
+											<i-lucide name="trash-2" class="w-4 h-4"></i-lucide>
+										</button>
+									}
+								</div>
+							}
+						</ng-template>
+					</app-table>
+				</div>
+
+				<app-pagination
+					[shouldShow]="true"
+					[currentPage]="currentPage"
+					[pageSize]="pageSize"
+					[pageInfo]="pageInfo"
+					[displayFirstLastButtons]="true"
+					[pageDisplayType]="'block-base'"
+					(pageChange)="goToPage($event)"
+				></app-pagination>
+			</div>
+		</div>
+	</main>
+
+</div>
+
+<app-confirmation-modal
+	*ngIf="showPublishModal"
+	[config]="publishModalConfig"
+	(confirmed)="confirmPublishPolicy()"
+	(cancelled)="closePublishModal()">
+</app-confirmation-modal>
+
+<app-confirmation-modal
+	*ngIf="showDeleteModal"
+	[config]="deleteModalConfig"
+	(confirmed)="confirmDeletePolicy()"
+	(cancelled)="closeDeleteModal()">
+</app-confirmation-modal>

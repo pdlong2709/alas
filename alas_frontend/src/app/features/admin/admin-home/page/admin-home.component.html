@@ -1,0 +1,204 @@
+<!-- admin-home.component.html -->
+<div class="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+  <!-- Loading State -->
+  <div *ngIf="loading$ | async" class="py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <app-skeleton-page-header></app-skeleton-page-header>
+      <div class="mb-8">
+        <app-skeleton-stat-cards [count]="4"></app-skeleton-stat-cards>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2">
+          <app-skeleton-detail-content
+            [sectionCount]="2"
+            [showStatsCard]="false"
+          ></app-skeleton-detail-content>
+        </div>
+        <div>
+          <app-skeleton-list-items
+            [count]="3"
+            variant="card"
+          ></app-skeleton-list-items>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error$ | async as error" class="py-32">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-md mx-auto">
+        <div class="relative mb-6">
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div
+              class="w-20 h-20 bg-red-100 rounded-full blur-xl opacity-50"
+            ></div>
+          </div>
+          <div
+            class="relative inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-red-100 to-red-50 rounded-2xl shadow-lg mb-4"
+          >
+            <i-lucide
+              name="alert-circle"
+              class="w-8 h-8 text-red-600"
+            ></i-lucide>
+          </div>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-900 mb-3">Đã xảy ra lỗi</h3>
+        <p class="text-gray-600 mb-8 leading-relaxed">{{ error }}</p>
+        <button
+          (click)="ngOnInit()"
+          class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-8 py-3 rounded-xl hover:shadow-lg transition-all duration-300 font-medium hover:-translate-y-0.5 active:translate-y-0"
+        >
+          Thử lại
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main *ngIf="!(loading$ | async) && !(error$ | async)" class="mb-8">
+    <!-- Top Split: Overview Stats + User Role Distribution -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
+          <div
+            *ngFor="let stat of overviewStats"
+            class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-lg transition-all duration-300 hover:-translate-y-1 group"
+          >
+            <div class="flex items-center justify-between mb-4">
+              <div
+                [class]="
+                  'p-3 rounded-xl transition-transform duration-300 group-hover:scale-110 ' +
+                  getStatIconBgClass(stat.color)
+                "
+              >
+                <i-lucide [name]="stat.icon" class="w-6 h-6"></i-lucide>
+              </div>
+              <div
+                class="flex items-center gap-1 text-sm font-medium"
+                [class]="
+                  stat.trend === 'up' ? 'text-green-600' : 'text-red-600'
+                "
+              >
+                <i-lucide
+                  [name]="stat.trend === 'up' ? 'trending-up' : 'trending-down'"
+                  class="w-4 h-4"
+                ></i-lucide>
+                <span>{{ stat.change }}</span>
+              </div>
+            </div>
+            <h3 class="text-3xl font-bold text-gray-900 mb-1">
+              {{ stat.value | number }}
+            </h3>
+            <p class="text-sm text-gray-500">{{ stat.label }}</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+          <h2
+            class="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2"
+          >
+            <i-lucide name="pie-chart" class="w-5 h-5 text-blue-600"></i-lucide>
+            Phân bổ người dùng theo vai trò
+          </h2>
+
+          <ng-container
+            *ngIf="
+              (statisticsLoading$ | async) === false;
+              else roleChartLoading
+            "
+          >
+            <app-pie-chart
+              [data]="userRolePieData"
+              [height]="280"
+              [donut]="false"
+              [showDataLabels]="true"
+              [showLegend]="true"
+              [showDonutTotal]="false"
+              [valueSuffix]="' tài khoản'"
+              [noDataText]="'Chưa có dữ liệu thống kê người dùng'"
+            ></app-pie-chart>
+          </ng-container>
+
+          <ng-template #roleChartLoading>
+            <div
+              class="h-[280px] rounded-xl bg-gray-50 border border-gray-100 p-4 animate-pulse"
+            >
+              <div class="h-4 w-36 bg-gray-200 rounded mb-5"></div>
+              <div class="w-44 h-44 mx-auto rounded-full bg-gray-200"></div>
+              <div class="mt-5 space-y-2">
+                <div class="h-3 bg-gray-200 rounded"></div>
+                <div class="h-3 bg-gray-200 rounded w-5/6"></div>
+                <div class="h-3 bg-gray-200 rounded w-4/6"></div>
+              </div>
+            </div>
+          </ng-template>
+
+          <div class="mt-6 pt-4 border-t border-gray-100">
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-gray-500">Tổng người dùng</span>
+              <span class="font-bold text-gray-900"
+                >{{ totalRoleAccounts | number }} tài khoản</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Processing Time Line Chart -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div
+          class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4"
+        >
+          <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+            <i-lucide
+              name="bar-chart-3"
+              class="w-5 h-5 text-blue-600"
+            ></i-lucide>
+            Thời gian xử lý AI trung bình
+          </h2>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              *ngFor="let option of granularityOptions"
+              type="button"
+              (click)="setProcessingGranularity(option.value)"
+              [class]="
+                selectedGranularity === option.value
+                  ? 'px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-600 text-white'
+                  : 'px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors duration-200'
+              "
+            >
+              {{ option.label }}
+            </button>
+          </div>
+        </div>
+
+        <ng-container *ngIf="!(processingTimeLoading$ | async)">
+          <app-line-chart
+            [data]="processingTimeChartData"
+            [height]="320"
+            [seriesName]="'Thời gian xử lý'"
+            [strokeCurve]="'smooth'"
+            [markerSize]="5"
+            [showLegend]="false"
+            [showDataLabels]="false"
+            [valueSuffix]="' ms'"
+            [noDataText]="'Chưa có dữ liệu thời gian xử lý'"
+          ></app-line-chart>
+        </ng-container>
+
+        <ng-template #processingTimeLoading>
+          <div
+            class="h-[320px] rounded-xl bg-gray-50 border border-gray-100 p-4 animate-pulse"
+          >
+            <div class="h-4 w-56 bg-gray-200 rounded mb-5"></div>
+            <div class="h-[240px] w-full bg-gray-200 rounded-lg"></div>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </main>
+</div>

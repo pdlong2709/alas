@@ -1,0 +1,115 @@
+::ng-deep {
+  .legal-scenario-detail-modal {
+    .mdc-dialog__container {
+      align-items: flex-start !important;
+      justify-content: center !important;
+      padding-top: 2rem !important;
+    }
+
+    .mat-mdc-dialog-container {
+      --mdc-theme-surface: transparent;
+      background: transparent;
+      box-shadow: none;
+
+      .mdc-dialog__surface {
+        background: transparent;
+        box-shadow: none;
+        max-width: 900px;
+        width: 95vw;
+        max-height: calc(100vh - 3rem);
+        border-radius: 1.5rem;
+        overflow: hidden;
+      }
+    }
+  }
+}
+
+.modal-container {
+  background: white;
+  border-radius: 1.5rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  position: relative;
+  max-width: 900px;
+  width: 95vw;
+  max-height: calc(100vh - 3rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  @media (max-width: 768px) {
+    width: 98vw;
+    max-height: calc(100vh - 2rem);
+  }
+}
+
+.modal-content {
+  flex: 1;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none; /* Firefox */
+
+  /* Chrome, Safari, Edge */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Animation for modal entrance */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-container {
+  animation: slideIn 0.3s ease-out;
+}
+
+/* Prose styling for better readability */
+.prose {
+  p {
+    margin-bottom: 1rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  strong {
+    color: #1e3a8a;
+    font-weight: 600;
+  }
+
+  em {
+    color: #475569;
+  }
+}
+
+/* Section styling */
+section {
+  &:hover {
+    transition: all 0.3s ease;
+  }
+}
+
+/* Number badges styling */
+.bg-gradient-to-r {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
+    border-radius: inherit;
+    pointer-events: none;
+  }
+}

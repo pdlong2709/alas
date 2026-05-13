@@ -1,0 +1,429 @@
+<!-- legal-document-management.component.html -->
+<div class="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+
+  <!-- Loading State -->
+  <div *ngIf="loading$ | async" class="py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <app-skeleton-page-header></app-skeleton-page-header>
+      <div class="mb-8">
+        <app-skeleton-stat-cards [count]="4"></app-skeleton-stat-cards>
+      </div>
+      <div class="mb-8">
+        <app-skeleton-filter-bar [filterCount]="3" gridCols="grid-cols-1 md:grid-cols-3"></app-skeleton-filter-bar>
+      </div>
+      <app-skeleton-table [columns]="8" [rows]="5"></app-skeleton-table>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error$ | async as error" class="py-32">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-md mx-auto">
+        <div class="relative mb-6">
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-20 h-20 bg-red-100 rounded-full blur-xl opacity-50"></div>
+          </div>
+          <div class="relative inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-red-100 to-red-50 rounded-2xl shadow-lg mb-4">
+            <i-lucide name="alert-circle" class="w-8 h-8 text-red-600"></i-lucide>
+          </div>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-900 mb-3">Đã xảy ra lỗi</h3>
+        <p class="text-gray-600 mb-8 leading-relaxed">{{ error }}</p>
+        <button (click)="refreshDocuments()"
+          class="bg-gradient-to-r from-green-600 to-emerald-600 text-white px-8 py-3 rounded-xl hover:shadow-lg transition-all duration-300 font-medium">
+          Thử lại
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main *ngIf="!(loading$ | async) && !(error$ | async)" class="pb-8 mb-8">
+    <!-- Page Header -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+      <div class="bg-gradient-to-r from-green-600 via-emerald-600 to-teal-600 rounded-3xl shadow-2xl overflow-hidden relative">
+        <!-- Background Pattern -->
+        <div class="absolute inset-0 opacity-10">
+          <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+          <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+          <div class="absolute inset-0" style="background-image: radial-gradient(circle, rgba(255,255,255,0.15) 1px, transparent 1px); background-size: 30px 30px;"></div>
+        </div>
+
+        <div class="relative p-8 lg:p-10">
+          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+              <div class="p-3 bg-white/20 rounded-2xl backdrop-blur-sm">
+                <i-lucide name="file-text" class="w-8 h-8 text-white"></i-lucide>
+              </div>
+              <div class="text-white">
+                <h1 class="text-2xl lg:text-3xl font-bold">Quản lý văn bản pháp luật</h1>
+                <p class="text-white/80 mt-1">Quản lý, tìm kiếm và cập nhật văn bản trong hệ thống ALAS</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button (click)="refreshDocuments()"
+                class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-white/20 hover:bg-white/20 transition-colors duration-200 text-white cursor-pointer">
+                <i-lucide name="refresh-cw" class="w-4 h-4"></i-lucide>
+                <span class="text-sm font-medium">Làm mới</span>
+              </button>
+              <button (click)="createDocument()" class="flex items-center gap-2 bg-white text-green-700 px-5 py-2.5 rounded-xl hover:shadow-lg transition-all duration-200 font-medium cursor-pointer">
+                <i-lucide name="plus" class="w-4 h-4"></i-lucide>
+                <span class="text-sm">Thêm văn bản</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Summary -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+          <div class="flex items-center gap-3">
+            <div class="p-2 rounded-lg bg-blue-50">
+              <i-lucide name="database" class="w-5 h-5 text-blue-600"></i-lucide>
+            </div>
+            <div>
+              <p class="text-2xl font-bold text-gray-900">{{ totalDocumentStatistics }}</p>
+              <p class="text-xs text-gray-500">Tổng văn bản</p>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+          <div class="flex items-center gap-3">
+            <div class="p-2 rounded-lg bg-green-50">
+              <i-lucide name="check-circle" class="w-5 h-5 text-green-600"></i-lucide>
+            </div>
+            <div>
+              <p class="text-2xl font-bold text-gray-900">
+                {{ validDocumentStatistics }}
+              </p>
+              <p class="text-xs text-gray-500">Còn hiệu lực</p>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+          <div class="flex items-center gap-3">
+            <div class="p-2 rounded-lg bg-red-50">
+              <i-lucide name="x-circle" class="w-5 h-5 text-red-600"></i-lucide>
+            </div>
+            <div>
+              <p class="text-2xl font-bold text-gray-900">
+                {{ invalidDocumentStatistics }}
+              </p>
+              <p class="text-xs text-gray-500">Không hiệu lực</p>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
+          <div class="flex items-center gap-3">
+            <div class="p-2 rounded-lg bg-gray-100">
+              <i-lucide name="clock" class="w-5 h-5 text-gray-600"></i-lucide>
+            </div>
+            <div>
+              <p class="text-2xl font-bold text-gray-900">
+                {{ draftDocumentStatistics }}
+              </p>
+              <p class="text-xs text-gray-500">Bản nháp</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <div class="flex flex-col lg:flex-row gap-4">
+          <!-- Search Input -->
+          <div class="flex-1 relative">
+            <i-lucide name="search" class="w-5 h-5 text-gray-400 absolute left-2 top-1/2 -translate-y-1/2"></i-lucide>
+            <input
+              type="text"
+              [(ngModel)]="searchTerm"
+              (ngModelChange)="onSearch($event)"
+              placeholder="Tìm kiếm theo tên văn bản..."
+              class="w-full pl-10 pr-10 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200"
+            />
+            <button
+              *ngIf="searchTerm"
+              (click)="clearSearch()"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            >
+              <i-lucide name="x" class="w-4 h-4"></i-lucide>
+            </button>
+          </div>
+
+          <!-- Status Filter -->
+          <app-custom-dropdown
+            [items]="documentStatuses"
+            [placeholder]="defaultStatusLabel"
+            [selected]="selectedStatusLabel"
+            [widthClass]="'w-full lg:w-[210px]'"
+            (selectedChange)="onStatusFilter($event)"
+          ></app-custom-dropdown>
+
+          <!-- Type Filter -->
+          <app-custom-dropdown
+            [items]="documentTypes"
+            [placeholder]="defaultDocTypeLabel"
+            [selected]="selectedDocTypeLabel"
+            [widthClass]="'w-full lg:w-[190px]'"
+            (selectedChange)="onDocTypeFilter($event)"
+          ></app-custom-dropdown>
+
+          <!-- Clear Filters -->
+          <button
+            *ngIf="searchTerm || selectedStatus || selectedDocType"
+            (click)="clearFilters()"
+            class="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-600 hover:text-gray-900 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors duration-200"
+          >
+            <i-lucide name="x" class="w-4 h-4"></i-lucide>
+            Xoá bộ lọc
+          </button>
+        </div>
+
+        <!-- Active filters tags -->
+        <div *ngIf="searchTerm || selectedStatus || selectedDocType" class="flex items-center gap-2 mt-3 pt-3 border-t border-gray-100">
+          <span class="text-xs text-gray-500">Đang lọc:</span>
+          <span *ngIf="searchTerm"
+            class="inline-flex items-center gap-1 px-2.5 py-1 bg-green-50 text-green-700 text-xs rounded-full border border-green-200">
+            "{{ searchTerm }}"
+            <button (click)="clearSearch()" class="hover:text-green-900"><i-lucide name="x" class="w-3 h-3"></i-lucide></button>
+          </span>
+          <span *ngIf="selectedStatus"
+            class="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-700 text-xs rounded-full border border-blue-200">
+            {{ getStatusLabel(selectedStatus) }}
+            <button (click)="onStatusFilter('')" class="hover:text-blue-900"><i-lucide name="x" class="w-3 h-3"></i-lucide></button>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <!-- Table Header Info -->
+        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+          <p class="text-sm text-gray-600">
+            Hiển thị <span class="font-semibold text-gray-900">{{ paginatedDocuments.length }}</span>
+            trên <span class="font-semibold text-gray-900">{{ totalCount }}</span> văn bản
+          </p>
+        </div>
+
+        <!-- Responsive Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="bg-gray-50/80">
+                <th class="text-left px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider w-12">
+                  #
+                </th>
+                <th class="text-left px-2 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider min-w-[120px]">
+                  <button (click)="toggleSort('documentCode')" class="flex items-center gap-1 hover:text-gray-700">
+                    Mã số
+                    <i-lucide [name]="sortField === 'documentCode' ? (sortDirection === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down'" class="w-3.5 h-3.5"></i-lucide>
+                  </button>
+                </th>
+                <th class="text-left px-2 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider min-w-[200px]">
+                  <button (click)="toggleSort('title')" class="flex items-center gap-1 hover:text-gray-700">
+                    Tên văn bản
+                    <i-lucide [name]="sortField === 'title' ? (sortDirection === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down'" class="w-3.5 h-3.5"></i-lucide>
+                  </button>
+                </th>
+                <th class="text-left px-2 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                  Loại
+                </th>
+                <th class="text-left px-2 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                  Cơ quan ban hành
+                </th>
+                <th class="text-left px-2 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                  <button (click)="toggleSort('issueDate')" class="flex items-center gap-1 hover:text-gray-700">
+                    Ngày ban hành
+                    <i-lucide [name]="sortField === 'issueDate' ? (sortDirection === 'asc' ? 'arrow-up' : 'arrow-down') : 'arrow-up-down'" class="w-3.5 h-3.5"></i-lucide>
+                  </button>
+                </th>
+                <th class="text-left px-2 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider min-w-[140px]">
+                  Trạng thái
+                </th>
+                <th class="text-center px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider w-24">
+                  Thao tác
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr
+                *ngFor="let doc of paginatedDocuments; let i = index"
+                class="hover:bg-gray-50/50 transition-colors duration-150"
+              >
+                <td class="px-6 py-4 text-sm text-gray-400">
+                  {{ (currentPage - 1) * pageSize + i + 1 }}
+                </td>
+                <td class="px-2 py-4">
+                  <span class="text-sm font-mono font-medium text-gray-900 bg-gray-100 px-2 py-0.5 rounded">
+                    {{ doc.documentCode }}
+                  </span>
+                </td>
+                <td class="px-2 py-4">
+                  <div class="max-w-xs">
+                    <p class="text-sm font-medium text-gray-900 truncate" [title]="doc.title">
+                      {{ doc.title }}
+                    </p>
+                    <p *ngIf="doc.gazetteNumber" class="text-xs text-gray-400 mt-0.5">
+                      {{ doc.gazetteNumber }}
+                    </p>
+                  </div>
+                </td>
+                <td class="px-2 py-4">
+                  <span class="text-sm text-gray-600">{{ getDocumentTypeLabel(doc.documentType) }}</span>
+                </td>
+                <td class="px-2 py-4">
+                  <span class="text-sm text-gray-600">{{ doc.issuingBody }}</span>
+                </td>
+                <td class="px-2 py-4">
+                  <div class="flex items-center gap-1.5 text-sm text-gray-600">
+                    <i-lucide name="calendar" class="w-3.5 h-3.5 text-gray-400"></i-lucide>
+                    {{ doc.issueDate }}
+                  </div>
+                </td>
+                <td class="px-2 py-4">
+                  <span [class]="'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full border whitespace-nowrap ' + getStatusClass(doc.documentStatus)">
+                    <span [class]="'w-1.5 h-1.5 rounded-full ' + getStatusDotClass(doc.documentStatus)"></span>
+                    {{ getStatusLabel(doc.documentStatus) }}
+                  </span>
+                </td>
+                <td class="px-2 py-4">
+                  <div class="flex items-center justify-center gap-1">
+                    <button
+                      (click)="viewDocument(doc)"
+                      class="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors duration-150"
+                      title="Xem chi tiết"
+                    >
+                      <i-lucide name="eye" class="w-4 h-4"></i-lucide>
+                    </button>
+                    <button
+                      *ngIf="isDocumentEditable(doc.documentStatus)"
+                      (click)="editDocument(doc)"
+                      class="p-1.5 rounded-lg text-gray-400 hover:text-green-600 hover:bg-green-50 transition-colors duration-150"
+                      title="Chỉnh sửa"
+                    >
+                      <i-lucide name="edit-2" class="w-4 h-4"></i-lucide>
+                    </button>
+                    <button
+                      *ngIf="doc.documentStatus === 'DRAFT'"
+                      (click)="toggleDocumentValidity(doc)"
+                      [disabled]="(mutating$ | async) ?? false"
+                      class="p-1.5 rounded-lg text-emerald-600 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+                      title="Duyệt thành còn hiệu lực"
+                    >
+                      <i-lucide name="check-circle" class="w-4 h-4"></i-lucide>
+                    </button>
+                    <button
+                      *ngIf="doc.documentStatus === 'VALID'"
+                      (click)="toggleDocumentValidity(doc)"
+                      [disabled]="(mutating$ | async) ?? false"
+                      class="p-1.5 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
+                      title="Chuyển sang không hiệu lực"
+                    >
+                      <i-lucide name="x-circle" class="w-4 h-4"></i-lucide>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="filteredDocuments.length === 0" class="text-center py-16 px-6">
+          <div class="inline-flex items-center justify-center w-20 h-20 bg-gray-100 rounded-2xl mb-5">
+            <i-lucide name="file-text" class="w-10 h-10 text-gray-400"></i-lucide>
+          </div>
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Không tìm thấy văn bản</h3>
+          <p class="text-sm text-gray-500 mb-6 max-w-md mx-auto">
+            Không có văn bản nào phù hợp với tiêu chí tìm kiếm. Hãy thử thay đổi bộ lọc hoặc từ khoá.
+          </p>
+          <button (click)="clearFilters()"
+            class="inline-flex items-center gap-2 px-5 py-2.5 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors duration-200 text-sm font-medium">
+            <i-lucide name="x" class="w-4 h-4"></i-lucide>
+            Xoá bộ lọc
+          </button>
+        </div>
+
+        <!-- Pagination -->
+        <div *ngIf="filteredDocuments.length > 0" class="flex items-center justify-between px-6 py-4 border-t border-gray-100">
+          <p class="text-sm text-gray-500">
+            Trang {{ currentPage }} / {{ totalPages }}
+          </p>
+          <div class="flex items-center gap-1">
+            <button
+              (click)="goToPage(currentPage - 1)"
+              [disabled]="currentPage === 1"
+              class="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150"
+            >
+              <i-lucide name="chevron-left" class="w-4 h-4 text-gray-600"></i-lucide>
+            </button>
+            <button
+              *ngFor="let page of pageNumbers"
+              (click)="goToPage(page)"
+              [class]="'px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-150 '
+                + (page === currentPage
+                  ? 'bg-green-600 text-white shadow-sm'
+                  : 'text-gray-600 hover:bg-gray-50 border border-gray-200')"
+            >
+              {{ page }}
+            </button>
+            <button
+              (click)="goToPage(currentPage + 1)"
+              [disabled]="currentPage === totalPages"
+              class="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150"
+            >
+              <i-lucide name="chevron-right" class="w-4 h-4 text-gray-600"></i-lucide>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Confirm Status Change Modal -->
+  <div
+    *ngIf="showConfirmModal && pendingStatusDoc"
+    class="fixed inset-0 z-50 flex items-center justify-center px-4"
+  >
+    <div class="absolute inset-0 bg-black/40" (click)="closeConfirmModal()"></div>
+
+    <div class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-gray-100 p-6">
+      <h3 class="text-lg font-bold text-gray-900 mb-2">Xác nhận thay đổi trạng thái</h3>
+      <p class="text-sm text-gray-600 leading-relaxed mb-6">
+        {{
+          pendingStatusDoc.documentStatus === 'DRAFT'
+            ? 'Bạn có chắc chắn muốn duyệt văn bản này thành Còn hiệu lực không?'
+            : 'Bạn có chắc chắn muốn chuyển văn bản này sang Không hiệu lực không?'
+        }}
+      </p>
+
+      <div class="flex items-center justify-end gap-3">
+        <button
+          (click)="closeConfirmModal()"
+          class="px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors duration-150"
+        >
+          Hủy
+        </button>
+        <button
+          (click)="confirmToggleDocumentValidity()"
+          class="px-4 py-2.5 text-sm font-medium text-white rounded-xl transition-colors duration-150"
+          [ngClass]="
+            pendingStatusDoc.documentStatus === 'DRAFT'
+              ? 'bg-emerald-600 hover:bg-emerald-700'
+              : 'bg-red-600 hover:bg-red-700'
+          "
+        >
+          Xác nhận
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,149 @@
+<div class="modal-container bg-white overflow-hidden">
+    <div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 text-white p-6 relative">
+        <button (click)="close()"
+            class="absolute top-4 right-4 w-8 h-8 rounded-full hover:bg-white/20 transition-colors flex items-center justify-center"
+            aria-label="Đóng">
+            <lucide-icon name="x" class="w-4 h-4"></lucide-icon>
+        </button>
+
+        <div class="pr-10 flex items-center gap-4">
+            <div
+                class="w-14 h-14 rounded-full bg-white/20 border border-white/20 flex items-center justify-center text-white font-bold text-lg">
+                {{ user.fullName?.charAt(0) || '?' }}
+            </div>
+            <div>
+                <h2 class="text-xl font-bold leading-tight">{{ user.fullName || 'Chưa cập nhật tên' }}</h2>
+                <div class="mt-2 flex items-center gap-2 flex-wrap">
+                    <span class="px-2.5 py-1 rounded-full text-xs bg-white/20 border border-white/20">
+                        {{ getRoleLabel(user.role) }}
+                    </span>
+                    <span
+                        [class]="'px-2.5 py-1 rounded-full text-xs border bg-white/90 ' + getStatusClass(user.status)">
+                        {{ getStatusLabel(user.status) }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="p-6 overflow-y-auto space-y-6 modal-content">
+        <section>
+            <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-3">Thông tin tài khoản</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="info-item">
+                    <lucide-icon name="badge-info" class="w-4 h-4 text-indigo-600"></lucide-icon>
+                    <div>
+                        <p class="info-label">Mã người dùng</p>
+                        <p class="info-value">#{{ user.id }}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <lucide-icon name="shield-check" class="w-4 h-4 text-indigo-600"></lucide-icon>
+                    <div>
+                        <p class="info-label">Loại tài khoản đăng nhập</p>
+                        <p class="info-value">{{ getProviderLabel(user.authProvider) }}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <lucide-icon name="mail" class="w-4 h-4 text-indigo-600"></lucide-icon>
+                    <div>
+                        <p class="info-label">Email</p>
+                        <p class="info-value">{{ user.email || 'Chưa cập nhật' }}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <lucide-icon name="phone" class="w-4 h-4 text-indigo-600"></lucide-icon>
+                    <div>
+                        <p class="info-label">Số điện thoại</p>
+                        <p class="info-value">{{ user.phone || 'Chưa cập nhật' }}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <lucide-icon name="calendar-days" class="w-4 h-4 text-indigo-600"></lucide-icon>
+                    <div>
+                        <p class="info-label">Ngày sinh</p>
+                        <p class="info-value">{{ user.dob ? (user.dob | date:'dd/MM/yyyy') : 'Chưa cập nhật' }}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <lucide-icon name="calendar-days" class="w-4 h-4 text-indigo-600"></lucide-icon>
+                    <div>
+                        <p class="info-label">Ngày tạo tài khoản</p>
+                        <p class="info-value">{{ user.createdAt ? (user.createdAt | date:'dd/MM/yyyy') : 'Chưa cập nhật'
+                            }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-3">Lịch sử trạng thái</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="reason-item">
+                    <p class="reason-title text-red-700">Lý do khóa</p>
+                    <p class="reason-content">{{ user.banReason || 'Không có' }}</p>
+                </div>
+                <div class="reason-item">
+                    <p class="reason-title text-green-700">Lý do mở khóa</p>
+                    <p class="reason-content">{{ user.unbanReason || 'Không có' }}</p>
+                </div>
+            </div>
+        </section>
+
+        <section *ngIf="isExpert">
+            <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-3">Thông tin chuyên gia</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="info-item">
+                    <lucide-icon name="briefcase" class="w-4 h-4 text-amber-600"></lucide-icon>
+                    <div>
+                        <p class="info-label">Nghề nghiệp</p>
+                        <p class="info-value">{{ expertDetail?.profession || user.profession || 'Chưa cập nhật' }}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <lucide-icon name="graduation-cap" class="w-4 h-4 text-amber-600"></lucide-icon>
+                    <div>
+                        <p class="info-label">Chuyên môn</p>
+                        <p class="info-value">{{ expertDetail?.specialization || user.specialization || 'Chưa cập nhật'
+                            }}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <lucide-icon name="badge-info" class="w-4 h-4 text-amber-600"></lucide-icon>
+                    <div>
+                        <p class="info-label">Số thẻ hành nghề</p>
+                        <p class="info-value">{{ expertDetail?.barAssociationNumber || 'Chưa cập nhật'}}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <lucide-icon name="building2" class="w-4 h-4 text-amber-600"></lucide-icon>
+                    <div>
+                        <p class="info-label">Nơi làm việc</p>
+                        <p class="info-value">{{ expertDetail?.workplace || 'Chưa cập nhật' }}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <lucide-icon name="map-pin" class="w-4 h-4 text-amber-600"></lucide-icon>
+                    <div>
+                        <p class="info-label">Địa chỉ</p>
+                        <p class="info-value">{{ expertDetail?.address || 'Chưa cập nhật' }}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <lucide-icon name="file-text" class="w-4 h-4 text-amber-600"></lucide-icon>
+                    <div>
+                        <p class="info-label">Giới thiệu</p>
+                        <p class="info-value">{{ expertDetail?.bio || 'Chưa cập nhật' }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="p-4 border-t border-gray-100 bg-gray-50 flex justify-end">
+        <button (click)="close()"
+            class="px-5 py-2 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-200 transition-colors">
+            Đóng
+        </button>
+    </div>
+</div>

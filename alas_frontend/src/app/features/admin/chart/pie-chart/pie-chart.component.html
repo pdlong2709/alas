@@ -1,0 +1,24 @@
+<div class="pie-chart" [class.pie-chart--empty]="!hasData">
+	<div *ngIf="title" class="pie-chart__title">{{ title }}</div>
+
+	<ng-container *ngIf="isBrowser; else ssrFallback">
+		<apx-chart
+			class="pie-chart__chart"
+			[series]="chartOptions.series"
+			[chart]="chartOptions.chart"
+			[labels]="chartOptions.labels"
+			[colors]="chartOptions.colors"
+			[responsive]="chartOptions.responsive"
+			[legend]="chartOptions.legend"
+			[dataLabels]="chartOptions.dataLabels"
+			[tooltip]="chartOptions.tooltip"
+			[plotOptions]="chartOptions.plotOptions"
+			[stroke]="chartOptions.stroke"
+			[noData]="chartOptions.noData"
+		></apx-chart>
+	</ng-container>
+
+	<ng-template #ssrFallback>
+		<div class="pie-chart__fallback">{{ noDataText }}</div>
+	</ng-template>
+</div>

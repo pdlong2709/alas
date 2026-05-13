@@ -1,0 +1,89 @@
+@if(!(verifyOtpState$ | async)) {
+<form [formGroup]="otpVerifyForm" (ngSubmit)="onSubmitOtp()" class="space-y-6">
+    @if(errorMessage$|async; as error) {
+    <div class="p-4 bg-red-50 border border-red-200 rounded-xl">
+        <div class="flex items-center">
+            <lucide-icon name="circle-alert" class="h-5 w-5 text-red-600 mr-2" />
+            <span class="text-red-700">{{error}}</span>
+        </div>
+    </div>
+    }
+
+    <!-- OTP  -->
+    <div>
+        <label for="otp" class="block text-sm font-medium text-gray-700 mb-2">
+            Nhập mã OTP đã gửi đến email của bạn
+        </label>
+        <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <lucide-icon name="rectangle-ellipsis" class="h-5 w-5 text-gray-400" />
+            </div>
+            <input id="otp" type="text" name="otp" formControlName="otp"
+                class='w-full pl-10 pr-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition'
+                [ngClass]="otpFormErrors['otp'] ? 'border-red-300' : 'border-gray-300'" placeholder="••••••"
+                [disabled]="(isLoading$ | async) ?? false" />
+        </div>
+        <!-- errors.fullName -->
+        @if(otpFormErrors['otp']) {
+        <p class="mt-2 text-sm text-red-600 flex items-center">
+            <lucide-icon name="circle-alert" class="h-4 w-4 mr-1" />
+            {{otpFormErrors['otp']}}
+        </p>
+        }
+
+        <div class="otp-container mt-4 flex items-center justify-between">
+            <div class="resend-action">
+                @if(!canResend) {
+                <p class="block text-sm font-medium text-gray-700 mb-2">
+                    Vui lòng chờ <strong>{{ countdown * 1000 | date: 'mm:ss' }}s</strong> để gửi lại mã.
+                </p>
+                }@else {
+                <button type="button" (click)="resendOtp()" [disabled]="!canResend" [class.disabled-btn]="!canResend"
+                    class="cursor-pointer">
+                    Gửi lại mã OTP
+                </button>
+                }
+            </div>
+            <div class="cursor-pointer">
+                <a (click)="goBack()" class="text-sm text-gray-600 hover:text-blue-600 flex items-center">
+                    <lucide-icon name="move-left" class="my-icon h-4 w-4 mr-1"></lucide-icon>
+                    Quay lại
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Submit Button -->
+    <button type="submit" [disabled]="(isLoading$ | async) ?? false"
+        class="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed relative group">
+        <div
+            class="absolute inset-0 bg-gradient-to-r from-blue-700 to-purple-700 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity">
+        </div>
+        <span class="relative">
+            @if((isLoading$ | async) ?? false) {
+            <div class="flex items-center justify-center">
+                <div class="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2">
+                </div>
+                Đang kiểm tra OTP...
+            </div>
+            } @else {
+            Kiểm tra OTP
+            }
+        </span>
+    </button>
+</form>
+}@else {
+<div class="p-4 bg-blue-50 border border-blue-200 rounded-xl">
+    <div class="flex items-center">
+        <lucide-icon name="circle-alert" class="h-5 w-5 text-blue-600 mr-2" />
+        <span class="text-blue-500">{{"Xác thực OTP thành công"}}</span>
+    </div>
+    <div class="cursor-pointer">
+            <a (click)="toLogin()" class="text-sm text-gray-600 hover:text-blue-600 flex items-center">
+                <lucide-icon name="move-left" class="my-icon h-4 w-4 mr-1"></lucide-icon>
+                Quay lại đăng nhập
+            </a>
+        </div>
+</div>
+}

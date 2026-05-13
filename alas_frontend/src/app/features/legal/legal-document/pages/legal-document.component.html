@@ -1,0 +1,1353 @@
+<!-- legal-document.component.html -->
+<div class="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+  <app-header></app-header>
+
+  <!-- Skeleton Loading -->
+  <div *ngIf="(loading$ | async) && !hasLoadedOnce" class="py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <app-skeleton-page-header></app-skeleton-page-header>
+
+      <div class="flex flex-col lg:flex-row gap-8">
+        <!-- Left Sidebar Skeleton -->
+        <div class="lg:w-1/3 space-y-4">
+          <app-skeleton-filter-bar
+            [filterCount]="3"
+            [showSearchHeader]="false"
+            gridCols="grid-cols-1"
+          ></app-skeleton-filter-bar>
+
+          <div
+            class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
+          >
+            <div class="px-4 py-3 border-b border-gray-200 animate-pulse">
+              <div class="h-4 bg-gray-200 rounded w-32"></div>
+            </div>
+            <app-skeleton-list-items
+              [count]="4"
+              variant="sidebar"
+            ></app-skeleton-list-items>
+          </div>
+        </div>
+
+        <!-- Right Content Skeleton -->
+        <div class="lg:w-2/3">
+          <app-skeleton-detail-content
+            [sectionCount]="2"
+            [showStatsCard]="true"
+          ></app-skeleton-detail-content>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error$ | async as error" class="py-32">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-md mx-auto">
+        <div class="relative mb-6">
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div
+              class="w-20 h-20 bg-red-100 rounded-full blur-xl opacity-50"
+            ></div>
+          </div>
+          <div
+            class="relative inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-red-100 to-red-50 rounded-2xl shadow-lg mb-4"
+          >
+            <i-lucide
+              name="alert-circle"
+              class="w-8 h-8 text-red-600"
+            ></i-lucide>
+          </div>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-900 mb-3">Đã xảy ra lỗi</h3>
+        <p class="text-gray-600 mb-8 leading-relaxed">{{ error }}</p>
+        <button
+          (click)="loadDocuments()"
+          class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-3 rounded-xl hover:shadow-lg transition-all duration-300 font-medium hover:-translate-y-0.5 active:translate-y-0"
+        >
+          Thử lại
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main
+    *ngIf="!(error$ | async) && (hasLoadedOnce || !(loading$ | async))"
+    class="py-8"
+  >
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+      <div class="text-center max-w-3xl mx-auto">
+        <div
+          class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-50 to-purple-50 px-4 py-2 rounded-full mb-6"
+        >
+          <i-lucide name="scale" class="w-5 h-5 text-indigo-600"></i-lucide>
+          <span class="text-sm font-medium text-indigo-700"
+            >Hệ Thống Văn Bản Pháp Luật ALAS Legal Tech</span
+          >
+        </div>
+        <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+          Văn Bản Pháp Luật Còn Hiệu Lực
+        </h1>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row gap-8">
+        <!-- Left Sidebar -->
+        <div class="lg:w-1/3">
+          <div class="sticky top-24">
+            <!-- Filter Section with collapse -->
+            <div
+              class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4"
+            >
+              <!-- Filter Header with arrow button -->
+              <div
+                class="flex items-center justify-between cursor-pointer"
+                (click)="toggleFilter()"
+              >
+                <h3
+                  class="text-sm font-semibold text-gray-900 flex items-center gap-1.5"
+                >
+                  <i-lucide
+                    name="filter"
+                    class="w-4 h-4 text-gray-400"
+                  ></i-lucide>
+                  Lọc văn bản
+                </h3>
+                <button
+                  class="p-1 hover:bg-gray-100 rounded-md transition-all duration-200"
+                >
+                  <i-lucide
+                    [name]="isFilterOpen ? 'chevron-up' : 'chevron-down'"
+                    class="w-4 h-4 text-gray-500"
+                  ></i-lucide>
+                </button>
+              </div>
+
+              <!-- Filter Content - Collapsible -->
+              <div
+                [formGroup]="filterForm"
+                *ngIf="isFilterOpen"
+                class="mt-3 space-y-3"
+              >
+                <!-- Search Input -->
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1"
+                    >Số hiệu văn bản</label
+                  >
+                  <input
+                    type="text"
+                    formControlName="searchCode"
+                    placeholder="Tìm theo số hiệu"
+                    class="block w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+                  />
+                </div>
+                <!-- Search Input -->
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1"
+                    >Tiêu đề văn bản</label
+                  >
+                  <input
+                    type="text"
+                    formControlName="searchTitle"
+                    placeholder="Tìm theo tiêu đề"
+                    class="block w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+                  />
+                </div>
+
+                <!-- Document Type Filter -->
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1"
+                    >Loại văn bản</label
+                  >
+                  <select
+                    formControlName="selectedDocumentType"
+                    class="block w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+                  >
+                    @for (docType of documentTypes; track docType.value) {
+                      <option [value]="docType.value">
+                        {{ docType.label }}
+                      </option>
+                    }
+                  </select>
+                </div>
+
+                <!-- Issuing Body Filter -->
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1"
+                    >Cơ quan ban hành</label
+                  >
+                  <select
+                    formControlName="selectedIssuingBody"
+                    class="block w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
+                  >
+                    @for (
+                      issuingBody of issuingBodies;
+                      track issuingBody.value
+                    ) {
+                      <option [value]="issuingBody.value">
+                        {{ issuingBody.label }}
+                      </option>
+                    }
+                  </select>
+                </div>
+
+                <!-- Filter Status -->
+                <div
+                  *ngIf="
+                    filterForm.get('searchCode')?.value !== '' ||
+                    filterForm.get('searchTitle')?.value !== '' ||
+                    filterForm.get('selectedDocumentType')?.value !== '' ||
+                    filterForm.get('selectedIssuingBody')?.value !== ''
+                  "
+                  class="flex items-center justify-between pt-3 border-t border-gray-200"
+                >
+                  <span class="text-xs text-gray-500">
+                    {{ filteredDocuments.length }} kết quả
+                  </span>
+                  <button
+                    (click)="clearFilters()"
+                    class="text-xs text-indigo-600 hover:text-indigo-800 font-medium flex items-center gap-1"
+                  >
+                    <i-lucide name="x" class="w-3.5 h-3.5"></i-lucide>
+                    Xóa bộ lọc
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Documents List -->
+            <div
+              class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
+            >
+              <div class="px-4 py-3 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-semibold text-gray-900">
+                    Danh sách văn bản
+                  </h3>
+                  <span class="text-xs text-gray-500">
+                    {{ filteredDocuments.length }} văn bản
+                  </span>
+                </div>
+              </div>
+
+              @if (filterError$ | async; as filterError) {
+                <div class="max-h-[calc(100vh-340px)] overflow-y-auto">
+                  <div class="p-4 text-center text-red-500">
+                    {{ filterError }}
+                  </div>
+                </div>
+              }
+              <div class="max-h-[calc(100vh-340px)] overflow-y-auto">
+                <div
+                  *ngFor="let document of filteredDocuments"
+                  (click)="selectDocument(document)"
+                  [class]="
+                    'cursor-pointer px-4 py-3 border-b border-gray-100 hover:bg-gray-50 transition-all duration-200 ' +
+                    (selectedDocument?.id === document.id
+                      ? 'bg-gradient-to-r from-indigo-50 to-purple-50 border-l-4 border-l-indigo-500'
+                      : '')
+                  "
+                >
+                  <div class="flex items-start justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                      <div
+                        [class]="
+                          'w-8 h-8 rounded-lg flex items-center justify-center ' +
+                          (selectedDocument?.id === document.id
+                            ? getDocumentTypeColor(document.documentType)
+                            : 'bg-gray-100')
+                        "
+                      >
+                        <i-lucide
+                          [name]="getDocumentTypeIcon(document.documentType)"
+                          [class]="
+                            'w-4 h-4 ' +
+                            (selectedDocument?.id === document.id
+                              ? 'text-white'
+                              : 'text-gray-600')
+                          "
+                        ></i-lucide>
+                      </div>
+                      <div>
+                        <span
+                          [class]="
+                            'text-xs font-semibold px-1.5 py-0.5 rounded-full ' +
+                            getDocumentTypeBadgeColor(document.documentType)
+                          "
+                        >
+                          {{ getDocumentTypeLabel(document.documentType) }}
+                        </span>
+                        <div class="text-xs text-gray-400 mt-0.5">
+                          {{ document.documentCode }}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      *ngIf="selectedDocument?.id === document.id"
+                      class="text-indigo-600"
+                    >
+                      <i-lucide name="chevron-right" class="w-4 h-4"></i-lucide>
+                    </div>
+                  </div>
+
+                  <h4 class="text-sm font-bold text-gray-900 mb-1 line-clamp-2">
+                    {{ document.title }}
+                  </h4>
+
+                  <div class="text-xs text-gray-600 mb-2 space-y-0.5">
+                    <div class="flex items-center gap-1">
+                      <i-lucide name="building" class="w-3 h-3"></i-lucide>
+                      <span class="truncate">{{ document.issuingBody }}</span>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <span
+                      [class]="
+                        'text-xs font-medium px-1.5 py-0.5 rounded-full ' +
+                        getStatusColor(document.documentStatus)
+                      "
+                    >
+                      {{ getStatusLabel(document.documentStatus) }}
+                    </span>
+                    <span class="text-xs text-gray-400">
+                      <i-lucide
+                        name="calendar"
+                        class="w-3 h-3 inline mr-0.5"
+                      ></i-lucide>
+                      {{ formatDate(document.effectiveDate) }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Empty State -->
+                <div
+                  *ngIf="filteredDocuments.length === 0"
+                  class="p-6 text-center"
+                >
+                  <i-lucide
+                    name="file-text"
+                    class="w-10 h-10 text-gray-400 mx-auto mb-3"
+                  ></i-lucide>
+                  <p class="text-sm text-gray-600">
+                    Không tìm thấy văn bản nào
+                  </p>
+                  <button
+                    (click)="clearFilters()"
+                    class="mt-4 text-sm text-indigo-600 hover:text-indigo-800 font-medium"
+                  >
+                    Xóa bộ lọc
+                  </button>
+                </div>
+              </div>
+
+              <!-- Pagination -->
+              <app-pagination
+                [shouldShow]="filteredDocuments.length > 0"
+                [currentPage]="currentPage"
+                [pageSize]="pageSize"
+                [pageInfo]="pageInfo"
+                [pageDisplayType]="'sliding-window'"
+                [numberOfPages]="5"
+                (pageChange)="onPageChange($event)"
+              >
+              </app-pagination>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Content -->
+        <div class="lg:w-2/3">
+          <div
+            *ngIf="selectedDocument"
+            class="document-content"
+            #documentContent
+          >
+            <!-- Document Header -->
+            <div
+              [ngClass]="{
+                'from-indigo-600 to-purple-700':
+                  selectedDocument.documentType === 'LAW',
+                'from-blue-600 to-cyan-700':
+                  selectedDocument.documentType === 'RESOLUTION',
+                'from-green-600 to-emerald-700':
+                  selectedDocument.documentType === 'DECREE',
+                'from-orange-600 to-amber-700':
+                  selectedDocument.documentType === 'CIRCULAR',
+                'from-gray-600 to-gray-700': !selectedDocument.documentType,
+              }"
+              class="bg-gradient-to-r rounded-2xl p-8 mb-8 text-white shadow-xl"
+            >
+              <div
+                class="flex flex-col md:flex-row md:items-start justify-between gap-6"
+              >
+                <div class="flex-1">
+                  <div
+                    class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 mb-4"
+                  >
+                    <i-lucide
+                      [name]="
+                        getDocumentTypeIcon(selectedDocument.documentType)
+                      "
+                      class="w-4 h-4"
+                    ></i-lucide>
+                    <span class="text-sm font-medium">{{
+                      getDocumentTypeLabel(selectedDocument.documentType)
+                    }}</span>
+                  </div>
+
+                  <h2 class="text-3xl font-bold mb-4">
+                    {{ selectedDocument.title }}
+                  </h2>
+
+                  <div class="flex flex-wrap items-center gap-4 mb-6">
+                    <span
+                      [class]="
+                        'text-sm font-semibold px-3 py-1 rounded-full ' +
+                        getDocumentTypeBadgeColor(selectedDocument.documentType)
+                      "
+                    >
+                      Số: {{ selectedDocument.documentCode }}
+                    </span>
+                    <span
+                      [class]="
+                        'text-sm font-semibold px-3 py-1 rounded-full ' +
+                        getStatusColor(selectedDocument.documentStatus)
+                      "
+                    >
+                      {{ getStatusLabel(selectedDocument.documentStatus) }}
+                    </span>
+                    <span
+                      *ngIf="selectedDocument.gazetteNumber"
+                      class="text-sm font-semibold px-3 py-1 rounded-full bg-white/20"
+                    >
+                      Công báo: {{ selectedDocument.gazetteNumber }}
+                    </span>
+                  </div>
+
+                  <p class="text-white/90 mb-6 leading-relaxed">
+                    {{ selectedDocument.issuingBody }} ban hành ngày
+                    {{ formatDate(selectedDocument.issueDate) }}, có hiệu lực từ
+                    {{ formatDate(selectedDocument.effectiveDate) }}
+                    <span *ngIf="!(!selectedDocument.expireDate || selectedDocument.expireDate.includes('9999'))">
+                      và hết hiệu lực từ
+                      {{ formatDate(selectedDocument.expireDate) }}
+                    </span>
+                  </p>
+                </div>
+
+                <!-- Document Stats -->
+                <div
+                  class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20"
+                >
+                  <div class="grid grid-cols-2 gap-4">
+                    <div class="text-center">
+                      <div class="text-xs text-white/70 mb-1">BAN HÀNH</div>
+                      <div class="font-bold">
+                        {{ formatDate(selectedDocument.issueDate) }}
+                      </div>
+                    </div>
+                    <div class="text-center">
+                      <div class="text-xs text-white/70 mb-1">HIỆU LỰC</div>
+                      <div class="font-bold">
+                        {{ formatDate(selectedDocument.effectiveDate) }}
+                      </div>
+                    </div>
+                    <div class="text-center">
+                      <div class="text-xs text-white/70 mb-1">HẾT HIỆU LỰC</div>
+                      <div class="font-bold">
+                        {{
+                          selectedDocument.expireDate
+                            ? formatDate(selectedDocument.expireDate)
+                            : "Không xác định"
+                        }}
+                      </div>
+                    </div>
+                    <div class="text-center">
+                      <div class="text-xs text-white/70 mb-1">LOẠI VĂN BẢN</div>
+                      <div class="font-bold">
+                        {{
+                          getDocumentTypeLabel(selectedDocument.documentType)
+                        }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Document Details Card -->
+            <div
+              class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden mb-8"
+            >
+              <div class="border-b border-gray-200 p-6">
+                <div class="flex items-center justify-between">
+                  <h3
+                    class="text-xl font-semibold text-gray-900 flex items-center gap-3"
+                  >
+                    <div
+                      class="w-10 h-10 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-xl flex items-center justify-center"
+                    >
+                      <i-lucide
+                        name="file-text"
+                        class="w-5 h-5 text-indigo-600"
+                      ></i-lucide>
+                    </div>
+                    Thông tin chi tiết văn bản
+                  </h3>
+                  <div class="text-sm text-gray-500">
+                    ID: #{{ selectedDocument.id }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-8">
+                <!-- Basic Information Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                  <div
+                    class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200"
+                  >
+                    <h4
+                      class="font-semibold text-blue-800 mb-4 flex items-center gap-2"
+                    >
+                      <i-lucide name="info" class="w-5 h-5"></i-lucide>
+                      Thông tin cơ bản
+                    </h4>
+                    <div class="space-y-3">
+                      <div>
+                        <div class="text-sm text-blue-600 font-medium">
+                          Số hiệu
+                        </div>
+                        <div class="font-semibold text-gray-900">
+                          {{ selectedDocument.documentCode }}
+                        </div>
+                      </div>
+                      <div>
+                        <div class="text-sm text-blue-600 font-medium">
+                          Cơ quan ban hành
+                        </div>
+                        <div class="font-semibold text-gray-900">
+                          {{ selectedDocument.issuingBody }}
+                        </div>
+                      </div>
+                      <div>
+                        <div class="text-sm text-blue-600 font-medium">
+                          Loại văn bản
+                        </div>
+                        <div class="font-semibold text-gray-900">
+                          {{
+                            getDocumentTypeLabel(selectedDocument.documentType)
+                          }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-6 border border-green-200"
+                  >
+                    <h4
+                      class="font-semibold text-green-800 mb-4 flex items-center gap-2"
+                    >
+                      <i-lucide name="calendar" class="w-5 h-5"></i-lucide>
+                      Thời gian hiệu lực
+                    </h4>
+                    <div class="space-y-3">
+                      <div>
+                        <div class="text-sm text-green-600 font-medium">
+                          Ngày ban hành
+                        </div>
+                        <div class="font-semibold text-gray-900">
+                          {{ formatDate(selectedDocument.issueDate) }}
+                        </div>
+                      </div>
+                      <div>
+                        <div class="text-sm text-green-600 font-medium">
+                          Ngày có hiệu lực
+                        </div>
+                        <div class="font-semibold text-gray-900">
+                          {{ formatDate(selectedDocument.effectiveDate) }}
+                        </div>
+                      </div>
+                      <div>
+                        <div class="text-sm text-green-600 font-medium">
+                          Ngày hết hiệu lực
+                        </div>
+                        <div class="font-semibold text-gray-900">
+                          {{
+                            selectedDocument.expireDate
+                              ? formatDate(selectedDocument.expireDate)
+                              : "Không xác định"
+                          }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Source Document Access -->
+                <div class="mt-8 pt-8 border-t border-gray-200">
+                  <h4
+                    class="text-lg font-semibold text-gray-900 mb-6 flex items-center gap-2"
+                  >
+                    <i-lucide
+                      name="external-link"
+                      class="w-5 h-5 text-gray-400"
+                    ></i-lucide>
+                    Truy cập văn bản đầy đủ
+                  </h4>
+                  <div
+                    class="flex items-center justify-between bg-gray-50 rounded-xl p-6"
+                  >
+                    <div class="flex items-center gap-4">
+                      <div
+                        class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center"
+                      >
+                        <i-lucide
+                          name="file-text"
+                          class="w-6 h-6 text-white"
+                        ></i-lucide>
+                      </div>
+                      <div>
+                        <div class="font-medium text-gray-900">Văn bản gốc</div>
+                        <div class="text-sm text-gray-500">
+                          Định dạng PDF - Google Drive
+                        </div>
+                      </div>
+                    </div>
+                    <a
+                      [href]="selectedDocument.sourceUrl"
+                      target="_blank"
+                      class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-3 rounded-xl hover:shadow-lg transition-all duration-300 font-medium hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2"
+                    >
+                      <i-lucide name="external-link" class="w-4 h-4"></i-lucide>
+                      Mở văn bản
+                    </a>
+                  </div>
+                </div>
+
+                <!-- Document Actions -->
+                <div class="mt-8 pt-8 border-t border-gray-200">
+                  <h4
+                    class="text-lg font-semibold text-gray-900 mb-6 flex items-center gap-2"
+                  >
+                    <i-lucide
+                      name="zap"
+                      class="w-5 h-5 text-gray-400"
+                    ></i-lucide>
+                    Thao tác với văn bản
+                  </h4>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <a
+                      [routerLink]="[
+                        '/legalDocumentDetail',
+                        selectedDocument.id,
+                      ]"
+                      class="bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 rounded-xl p-6 hover:shadow-md transition-all duration-300 group"
+                    >
+                      <div class="flex items-center gap-4">
+                        <div
+                          class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300"
+                        >
+                          <i-lucide
+                            name="eye"
+                            class="w-6 h-6 text-white"
+                          ></i-lucide>
+                        </div>
+                        <div>
+                          <div class="font-semibold text-indigo-800 mb-1">
+                            Xem chi tiết
+                          </div>
+                          <div class="text-sm text-indigo-600">
+                            Trang chi tiết đầy đủ
+                          </div>
+                        </div>
+                      </div>
+                    </a>
+
+                    <a
+                      [href]="selectedDocument.sourceUrl"
+                      target="_blank"
+                      class="bg-gradient-to-r from-blue-50 to-cyan-50 border border-blue-200 rounded-xl p-6 hover:shadow-md transition-all duration-300 group"
+                    >
+                      <div class="flex items-center gap-4">
+                        <div
+                          class="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300"
+                        >
+                          <i-lucide
+                            name="external-link"
+                            class="w-6 h-6 text-white"
+                          ></i-lucide>
+                        </div>
+                        <div>
+                          <div class="font-semibold text-blue-800 mb-1">
+                            Mở văn bản
+                          </div>
+                          <div class="text-sm text-blue-600">
+                            Xem bản trên Drive
+                          </div>
+                        </div>
+                      </div>
+                    </a>
+
+                    <button
+                      type="button"
+                      (click)="saveDocumentBookmark(selectedDocument)"
+                      class="text-left bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200 rounded-xl p-6 hover:shadow-md transition-all duration-300 group"
+                    >
+                      <div class="flex items-center gap-4">
+                        <div
+                          class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300"
+                        >
+                          <i-lucide
+                            name="book-marked"
+                            class="w-6 h-6 text-white"
+                          ></i-lucide>
+                        </div>
+                        <div>
+                          <div class="font-semibold text-emerald-800 mb-1">
+                            Lưu văn bản
+                          </div>
+                          <div class="text-sm text-emerald-600">
+                            Lưu để xem sau
+                          </div>
+                        </div>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Document Relationships Section -->
+            <div
+              class="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden mb-8"
+            >
+              <div class="border-b border-gray-200 p-6">
+                <div class="flex items-center justify-between">
+                  <h3
+                    class="text-xl font-semibold text-gray-900 flex items-center gap-3"
+                  >
+                    <div
+                      class="w-10 h-10 bg-gradient-to-br from-blue-100 to-cyan-100 rounded-xl flex items-center justify-center"
+                    >
+                      <i-lucide
+                        name="folder-tree"
+                        class="w-5 h-5 text-blue-600"
+                      ></i-lucide>
+                    </div>
+                    Mối quan hệ văn bản
+                  </h3>
+
+                  <div class="flex items-center gap-2">
+                    <span
+                      *ngIf="hierarchyLoading$ | async"
+                      class="text-sm text-gray-500 flex items-center gap-1"
+                    >
+                      <i-lucide
+                        name="loader2"
+                        class="w-4 h-4 animate-spin"
+                      ></i-lucide>
+                      Đang tải...
+                    </span>
+                    <span
+                      *ngIf="!(hierarchyLoading$ | async)"
+                      class="text-sm text-gray-500"
+                    >
+                      <span *ngIf="totalChildrenCount$ | async as count">
+                        {{ count }} văn bản liên quan
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-8">
+                <!-- Error State -->
+                <div *ngIf="hierarchyError$ | async as error" class="mb-6">
+                  <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+                    <div class="flex items-center gap-2 text-red-700">
+                      <i-lucide
+                        name="alert-triangle"
+                        class="w-5 h-5"
+                      ></i-lucide>
+                      <span class="font-medium"
+                        >Không thể tải mối quan hệ:</span
+                      >
+                      {{ error }}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Loading State -->
+                <div *ngIf="hierarchyLoading$ | async" class="text-center py-8">
+                  <div class="flex flex-col items-center justify-center">
+                    <i-lucide
+                      name="loader2"
+                      class="w-8 h-8 text-blue-600 animate-spin mb-4"
+                    ></i-lucide>
+                    <p class="text-gray-600">Đang tải mối quan hệ văn bản...</p>
+                  </div>
+                </div>
+
+                <!-- Content -->
+                <div
+                  *ngIf="
+                    !(hierarchyLoading$ | async) && !(hierarchyError$ | async)
+                  "
+                >
+                  <!-- Current Document -->
+                  <div class="mb-8">
+                    <div class="flex items-center gap-2 mb-4">
+                      <div class="w-2 h-6 bg-blue-500 rounded-full"></div>
+                      <h4 class="font-semibold text-gray-900">
+                        Văn bản hiện tại
+                      </h4>
+                    </div>
+                    <div
+                      class="bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-xl p-6"
+                    >
+                      <div class="flex items-center gap-4">
+                        <div
+                          [class]="
+                            'w-12 h-12 rounded-xl flex items-center justify-center ' +
+                            getDocumentTypeColor(selectedDocument.documentType)
+                          "
+                        >
+                          <i-lucide
+                            [name]="
+                              getDocumentTypeIcon(selectedDocument.documentType)
+                            "
+                            class="w-6 h-6 text-white"
+                          ></i-lucide>
+                        </div>
+                        <div class="flex-1">
+                          <div class="flex items-center gap-2 mb-2">
+                            <span
+                              [class]="
+                                'text-sm font-semibold px-2 py-1 rounded-full ' +
+                                getDocumentTypeBadgeColor(
+                                  selectedDocument.documentType
+                                )
+                              "
+                            >
+                              {{
+                                getDocumentTypeLabel(
+                                  selectedDocument.documentType
+                                )
+                              }}
+                            </span>
+                            <span
+                              class="text-sm font-semibold px-2 py-1 rounded-full bg-blue-100 text-blue-800"
+                            >
+                              Số: {{ selectedDocument.documentCode }}
+                            </span>
+                          </div>
+                          <h5 class="font-bold text-gray-900 text-lg">
+                            {{ selectedDocument.title }}
+                          </h5>
+                          <p class="text-sm text-gray-600 mt-1">
+                            {{ selectedDocument.issuingBody }}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Văn bản hướng dẫn (parents) -->
+                  <div
+                    *ngIf="(documentHierarchy$ | async)?.data?.parents?.length"
+                  >
+                    <div class="flex items-center gap-2 mb-4">
+                      <div class="w-2 h-6 bg-purple-500 rounded-full"></div>
+                      <h4 class="font-semibold text-gray-900">
+                        Văn bản hướng dẫn
+                      </h4>
+                      <span class="text-xs text-gray-500"
+                        >({{
+                          (documentHierarchy$ | async)?.data?.parents?.length
+                        }}
+                        văn bản)</span
+                      >
+                    </div>
+                    <div class="space-y-3 mb-8">
+                      <div
+                        *ngFor="
+                          let relationship of (documentHierarchy$ | async)?.data
+                            ?.parents
+                        "
+                        (click)="selectDocument(relationship.relatedDocument)"
+                        class="cursor-pointer bg-white border border-purple-200 rounded-xl p-4 hover:shadow-md transition-all duration-300 hover:translate-x-1"
+                      >
+                        <div class="flex items-start justify-between">
+                          <div class="flex items-center gap-3 flex-1">
+                            <div
+                              [class]="
+                                'w-10 h-10 rounded-lg flex items-center justify-center ' +
+                                getDocumentTypeColor(
+                                  relationship.relatedDocument.documentType
+                                )
+                              "
+                            >
+                              <i-lucide
+                                [name]="
+                                  getDocumentTypeIcon(
+                                    relationship.relatedDocument.documentType
+                                  )
+                                "
+                                class="w-5 h-5 text-white"
+                              ></i-lucide>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                              <div
+                                class="flex items-center gap-2 mb-1 flex-wrap"
+                              >
+                                <span
+                                  [class]="
+                                    'text-xs font-medium px-2 py-0.5 rounded-full ' +
+                                    getDocumentTypeBadgeColor(
+                                      relationship.relatedDocument.documentType
+                                    )
+                                  "
+                                >
+                                  {{
+                                    getDocumentTypeLabel(
+                                      relationship.relatedDocument.documentType
+                                    )
+                                  }}
+                                </span>
+                                <span
+                                  class="text-xs font-medium px-2 py-0.5 rounded-full bg-purple-100 text-purple-800"
+                                >
+                                  {{ relationship.relationshipType }}
+                                </span>
+                                <span
+                                  class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-800"
+                                >
+                                  {{
+                                    relationship.relatedDocument.documentCode
+                                  }}
+                                </span>
+                              </div>
+                              <h6 class="font-medium text-gray-900 truncate">
+                                {{ relationship.relatedDocument.title }}
+                              </h6>
+                              <p class="text-xs text-gray-500 truncate">
+                                {{ relationship.relatedDocument.issuingBody }}
+                              </p>
+                              <div
+                                class="flex items-center gap-3 mt-1 text-xs text-gray-400"
+                              >
+                                <span *ngIf="relationship.effectiveDate">
+                                  <i-lucide
+                                    name="calendar"
+                                    class="w-3 h-3 inline mr-0.5"
+                                  ></i-lucide>
+                                  Hiệu lực:
+                                  {{ formatDate(relationship.effectiveDate) }}
+                                </span>
+                                <span
+                                  *ngIf="relationship.note"
+                                  class="truncate"
+                                >
+                                  <i-lucide
+                                    name="info"
+                                    class="w-3 h-3 inline mr-0.5"
+                                  ></i-lucide>
+                                  {{ relationship.note }}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                          <i-lucide
+                            name="chevron-right"
+                            class="w-5 h-5 text-gray-400 flex-shrink-0 ml-2"
+                          ></i-lucide>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Văn bản được hướng dẫn (children) -->
+                  <div
+                    *ngIf="(documentHierarchy$ | async)?.data?.children?.length"
+                  >
+                    <div class="flex items-center gap-2 mb-4">
+                      <div class="w-2 h-6 bg-green-500 rounded-full"></div>
+                      <h4 class="font-semibold text-gray-900">
+                        Văn bản được hướng dẫn
+                      </h4>
+                      <span class="text-xs text-gray-500"
+                        >({{
+                          (documentHierarchy$ | async)?.data?.children?.length
+                        }}
+                        văn bản)</span
+                      >
+                    </div>
+
+                    <!-- Group by relationship type -->
+                    <div
+                      *ngFor="
+                        let group of getGroupedRelationships(
+                          (documentHierarchy$ | async)?.data?.children || []
+                        )
+                      "
+                    >
+                      <div class="mb-6">
+                        <div class="mb-3">
+                          <div class="flex items-center gap-2">
+                            <div
+                              [class]="
+                                'w-6 h-6 rounded-md flex items-center justify-center ' +
+                                getRelationshipBadgeColor(group.type)
+                              "
+                            >
+                              <i-lucide
+                                [name]="getRelationshipIcon(group.type)"
+                                class="w-3 h-3 text-white"
+                              ></i-lucide>
+                            </div>
+                            <h5 class="font-medium text-gray-900">
+                              {{ getRelationshipTypeLabel(group.type) }}
+                            </h5>
+                            <span class="text-xs text-gray-500"
+                              >({{ group.items.length }})</span
+                            >
+                          </div>
+                        </div>
+                        <div class="space-y-3">
+                          <div
+                            *ngFor="let relationship of group.items"
+                            (click)="
+                              selectDocument(relationship.relatedDocument)
+                            "
+                            class="cursor-pointer bg-white border border-gray-200 rounded-xl p-4 hover:shadow-md transition-all duration-300 hover:translate-x-1"
+                          >
+                            <div class="flex items-start justify-between">
+                              <div class="flex items-center gap-3 flex-1">
+                                <div
+                                  [class]="
+                                    'w-10 h-10 rounded-lg flex items-center justify-center ' +
+                                    getDocumentTypeColor(
+                                      relationship.relatedDocument.documentType
+                                    )
+                                  "
+                                >
+                                  <i-lucide
+                                    [name]="
+                                      getDocumentTypeIcon(
+                                        relationship.relatedDocument
+                                          .documentType
+                                      )
+                                    "
+                                    class="w-5 h-5 text-white"
+                                  ></i-lucide>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                  <div
+                                    class="flex items-center gap-2 mb-1 flex-wrap"
+                                  >
+                                    <span
+                                      [class]="
+                                        'text-xs font-medium px-2 py-0.5 rounded-full ' +
+                                        getDocumentTypeBadgeColor(
+                                          relationship.relatedDocument
+                                            .documentType
+                                        )
+                                      "
+                                    >
+                                      {{
+                                        getDocumentTypeLabel(
+                                          relationship.relatedDocument
+                                            .documentType
+                                        )
+                                      }}
+                                    </span>
+                                    <span
+                                      class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-800"
+                                    >
+                                      {{
+                                        relationship.relatedDocument
+                                          .documentCode
+                                      }}
+                                    </span>
+                                  </div>
+                                  <h6
+                                    class="font-medium text-gray-900 truncate"
+                                  >
+                                    {{ relationship.relatedDocument.title }}
+                                  </h6>
+                                  <p class="text-xs text-gray-500 truncate">
+                                    {{
+                                      relationship.relatedDocument.issuingBody
+                                    }}
+                                  </p>
+                                  <div
+                                    class="flex items-center gap-3 mt-1 text-xs text-gray-400"
+                                  >
+                                    <span *ngIf="relationship.effectiveDate">
+                                      <i-lucide
+                                        name="calendar"
+                                        class="w-3 h-3 inline mr-0.5"
+                                      ></i-lucide>
+                                      Hiệu lực:
+                                      {{
+                                        formatDate(relationship.effectiveDate)
+                                      }}
+                                    </span>
+                                    <span
+                                      *ngIf="relationship.note"
+                                      class="truncate"
+                                    >
+                                      <i-lucide
+                                        name="info"
+                                        class="w-3 h-3 inline mr-0.5"
+                                      ></i-lucide>
+                                      {{ relationship.note }}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                              <i-lucide
+                                name="chevron-right"
+                                class="w-5 h-5 text-gray-400 flex-shrink-0 ml-2"
+                              ></i-lucide>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- No Relationships -->
+                  <div
+                    *ngIf="
+                      !(documentHierarchy$ | async)?.data?.parents?.length &&
+                      !(documentHierarchy$ | async)?.data?.children?.length
+                    "
+                    class="text-center py-12"
+                  >
+                    <div
+                      class="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4"
+                    >
+                      <i-lucide
+                        name="link-2-off"
+                        class="w-8 h-8 text-gray-400"
+                      ></i-lucide>
+                    </div>
+                    <h5 class="font-semibold text-gray-900 mb-2">
+                      Không có mối quan hệ
+                    </h5>
+                    <p class="text-gray-600 max-w-md mx-auto">
+                      Văn bản này hiện không có mối quan hệ với các văn bản khác
+                      trong hệ thống.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Info Cards Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              <!-- Legal Information Card -->
+              <div
+                class="bg-white rounded-2xl shadow-lg border border-gray-200 p-6"
+              >
+                <h4
+                  class="text-lg font-semibold text-gray-900 mb-6 flex items-center gap-2"
+                >
+                  <i-lucide
+                    name="scale"
+                    class="w-5 h-5 text-red-600"
+                  ></i-lucide>
+                  Thông tin pháp lý
+                </h4>
+                <div class="space-y-4">
+                  <div
+                    class="flex items-center gap-4 p-4 bg-gradient-to-r from-red-50 to-pink-50 rounded-xl border border-red-200"
+                  >
+                    <div
+                      class="w-12 h-12 bg-gradient-to-br from-red-500 to-pink-600 rounded-xl flex items-center justify-center"
+                    >
+                      <i-lucide
+                        name="alert-circle"
+                        class="w-6 h-6 text-white"
+                      ></i-lucide>
+                    </div>
+                    <div>
+                      <div class="font-semibold text-red-800">
+                        Văn bản chính thức
+                      </div>
+                      <div class="text-sm text-red-600">
+                        Có giá trị pháp lý đầy đủ
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    class="flex items-center gap-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200"
+                  >
+                    <div
+                      class="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center"
+                    >
+                      <i-lucide
+                        name="shield-check"
+                        class="w-6 h-6 text-white"
+                      ></i-lucide>
+                    </div>
+                    <div>
+                      <div class="font-semibold text-blue-800">
+                        Được công nhận
+                      </div>
+                      <div class="text-sm text-blue-600">
+                        Có hiệu lực toàn quốc
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Additional Information Card -->
+              <div
+                class="bg-white rounded-2xl shadow-lg border border-gray-200 p-6"
+              >
+                <h4
+                  class="text-lg font-semibold text-gray-900 mb-6 flex items-center gap-2"
+                >
+                  <i-lucide
+                    name="info"
+                    class="w-5 h-5 text-indigo-600"
+                  ></i-lucide>
+                  Thông tin bổ sung
+                </h4>
+                <div class="space-y-4">
+                  <div class="flex items-center gap-3">
+                    <div
+                      class="w-10 h-10 bg-gradient-to-br from-indigo-100 to-indigo-200 rounded-xl flex items-center justify-center"
+                    >
+                      <i-lucide
+                        name="hash"
+                        class="w-5 h-5 text-indigo-600"
+                      ></i-lucide>
+                    </div>
+                    <div>
+                      <div class="font-medium text-gray-900">Trạng thái</div>
+                      <div class="text-sm text-gray-500">
+                        {{ getStatusLabel(selectedDocument.documentStatus) }}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-3">
+                    <div
+                      class="w-10 h-10 bg-gradient-to-br from-green-100 to-green-200 rounded-xl flex items-center justify-center"
+                    >
+                      <i-lucide
+                        name="check-circle"
+                        class="w-5 h-5 text-green-600"
+                      ></i-lucide>
+                    </div>
+                    <div>
+                      <div class="font-medium text-gray-900">Còn hiệu lực</div>
+                      <div class="text-sm text-gray-500">
+                        {{
+                          selectedDocument.expireDate
+                            ? "Đến " + formatDate(selectedDocument.expireDate)
+                            : "Không giới hạn"
+                        }}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-3">
+                    <div
+                      class="w-10 h-10 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl flex items-center justify-center"
+                    >
+                      <i-lucide
+                        name="database"
+                        class="w-5 h-5 text-blue-600"
+                      ></i-lucide>
+                    </div>
+                    <div>
+                      <div class="font-medium text-gray-900">Nguồn dữ liệu</div>
+                      <div class="text-sm text-gray-500">
+                        ALAS Legal Database
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mt-6 pt-4 border-t border-gray-200">
+                    <p class="text-sm text-gray-600">
+                      Thông tin được cập nhật tự động từ hệ thống dữ liệu pháp
+                      lý ALAS. Vui lòng kiểm tra văn bản gốc để đảm bảo tính
+                      chính xác.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- No Document Selected State -->
+          <div
+            *ngIf="!selectedDocument && filteredDocuments.length === 0"
+            class="text-center py-16"
+          >
+            <div class="max-w-md mx-auto">
+              <div
+                class="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl flex items-center justify-center mx-auto mb-6"
+              >
+                <i-lucide
+                  name="search"
+                  class="w-10 h-10 text-gray-400"
+                ></i-lucide>
+              </div>
+              <h3 class="text-xl font-bold text-gray-900 mb-3">
+                Không tìm thấy văn bản
+              </h3>
+              <p class="text-gray-600 mb-8">
+                Không có văn bản nào phù hợp với bộ lọc của bạn. Vui lòng thử
+                lại với tiêu chí khác.
+              </p>
+              <button
+                (click)="clearFilters()"
+                class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-3 rounded-xl hover:shadow-lg transition-all duration-300 font-medium"
+              >
+                Xóa bộ lọc
+              </button>
+            </div>
+          </div>
+
+          <!-- Empty Document List State -->
+          <div
+            *ngIf="!selectedDocument && filteredDocuments.length > 0"
+            class="text-center py-16"
+          >
+            <div class="max-w-md mx-auto">
+              <div
+                class="w-20 h-20 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-6"
+              >
+                <i-lucide
+                  name="file-text"
+                  class="w-10 h-10 text-indigo-400"
+                ></i-lucide>
+              </div>
+              <h3 class="text-xl font-bold text-gray-900 mb-3">
+                Chọn một văn bản để xem chi tiết
+              </h3>
+              <p class="text-gray-600 mb-8">
+                Vui lòng chọn một văn bản từ danh sách bên trái để xem thông tin
+                chi tiết.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <app-footer></app-footer>
+</div>

@@ -1,0 +1,325 @@
+<div class="doc-editor-page min-h-screen bg-gradient-to-b from-slate-50 via-white to-cyan-50/40">
+  <main class="pb-8 mb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <div class="bg-gradient-to-r from-teal-600 via-cyan-600 to-sky-600 rounded-3xl shadow-2xl overflow-hidden relative mb-6">
+        <div class="absolute inset-0 opacity-10">
+          <div class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+          <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+        </div>
+
+        <div class="relative p-6 md:p-8">
+          <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white">Chi Tiết Văn Bản Pháp Luật</h1>
+          <p class="text-sm text-cyan-50 mt-1.5">Xem chi tiết văn bản, và chuyển sang chế độ chỉnh sửa bằng cây văn bản khi cần.</p>
+
+          <div class="mt-4 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold"
+            [ngClass]="isEditMode ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200'">
+            {{ isEditMode ? 'Đang ở chế độ Chỉnh sửa' : 'Đang ở chế độ Xem chi tiết' }}
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20"
+              (click)="goBackToManagement()"
+            >
+              Quay lại quản lý
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="isLoading" class="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+        Đang tải chi tiết văn bản...
+      </div>
+
+      <div *ngIf="loadError" class="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+        {{ loadError }}
+      </div>
+
+      <div *ngIf="!isLoading && !loadError" class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+        <section class="xl:col-span-8 space-y-6">
+          <div class="section-card bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+            <div class="flex items-start justify-between gap-4 mb-4">
+              <div>
+                <h2 class="text-lg font-semibold text-slate-900">Thông Tin Văn Bản</h2>
+                <p class="text-sm text-slate-500 mt-1">{{ isEditMode ? 'Bạn có thể chỉnh sửa metadata và nội dung cây.' : 'Đang hiển thị thông tin ở chế độ chỉ xem.' }}</p>
+              </div>
+              <button
+                *ngIf="isEditMode || canEditCurrentDocument()"
+                type="button"
+                class="px-4 py-2 rounded-xl text-sm font-semibold border"
+                [ngClass]="isEditMode
+                  ? 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                  : 'bg-cyan-600 border-cyan-600 text-white hover:bg-cyan-700'"
+                (click)="switchMode(isEditMode ? 'view' : 'edit')"
+              >
+                {{ isEditMode ? 'Về chế độ xem' : 'Chuyển sang chỉnh sửa' }}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-semibold text-slate-800 mb-1.5">Mã Văn Bản</label>
+                <input type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" [(ngModel)]="metadata.documentCode" (blur)="syncMetadata()" disabled />
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-800 mb-1.5">Loại Văn Bản</label>
+                <select class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white" [(ngModel)]="metadata.documentType" (change)="syncMetadata()" [disabled]="!isEditMode">
+                  <option *ngFor="let type of documentTypes" [ngValue]="type.value">{{ type.label }}</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-sm font-semibold text-slate-800 mb-1.5">Tiêu Đề</label>
+                <input type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" [(ngModel)]="metadata.title" (blur)="syncMetadata()" [disabled]="!isEditMode" />
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-800 mb-1.5">Cơ Quan Ban Hành</label>
+                <input type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" [(ngModel)]="metadata.issuingBody" (blur)="syncMetadata()" [disabled]="!isEditMode" />
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-800 mb-1.5">Số Công Báo</label>
+                <input type="text" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" [(ngModel)]="metadata.gazetteNumber" (blur)="syncMetadata()" [disabled]="!isEditMode" />
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-800 mb-1.5">Ngày Ban Hành</label>
+                <input type="date" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" [(ngModel)]="metadata.issueDate" (change)="syncMetadata()" [disabled]="!isEditMode" />
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-800 mb-1.5">Ngày Hiệu Lực</label>
+                <input type="date" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" [(ngModel)]="metadata.effectiveDate" (change)="syncMetadata()" [disabled]="!isEditMode" />
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-800 mb-1.5">Ngày Hết Hiệu Lực</label>
+                <input type="date" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" [(ngModel)]="metadata.expireDate" (change)="syncMetadata()" [disabled]="!isEditMode" />
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-800 mb-1.5">Trạng Thái</label>
+                <select class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white" [(ngModel)]="metadata.documentStatus" (change)="syncMetadata()" disabled>
+                  <option *ngFor="let status of documentStatuses" [ngValue]="status.value">{{ status.label }}</option>
+                </select>
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-sm font-semibold text-slate-800 mb-1.5">Nguồn Văn Bản</label>
+                <input type="url" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" [(ngModel)]="metadata.sourceUrl" (blur)="syncMetadata()" [disabled]="!isEditMode" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="xl:col-span-4 space-y-4">
+          <div class="side-card bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+            <h3 class="text-sm font-semibold text-slate-900 mb-3">Hành Động</h3>
+            <div class="space-y-2">
+              <button
+                *ngIf="isEditMode || canEditCurrentDocument()"
+                type="button"
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white rounded-xl disabled:opacity-50"
+                [ngClass]="isEditMode
+                  ? 'bg-slate-600 hover:bg-slate-700'
+                  : 'bg-cyan-600 hover:bg-cyan-700'"
+                (click)="switchMode(isEditMode ? 'view' : 'edit')"
+              >
+                {{ isEditMode ? 'Xem chi tiết' : 'Bật chỉnh sửa' }}
+              </button>
+
+              <button
+                type="button"
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 disabled:opacity-50"
+                [disabled]="!isEditMode || isSaving"
+                (click)="saveChanges()"
+              >
+                {{ isSaving ? 'Đang lưu...' : 'Lưu thay đổi' }}
+              </button>
+            </div>
+          </div>
+
+          <div #selectedNodeDetailCard class="side-card bg-white rounded-2xl border border-slate-100 shadow-sm p-5" *ngIf="selectedNode as selectedNode">
+            <h3 class="text-sm font-semibold text-slate-900 mb-3">Chi Tiết Nút Đang Chọn</h3>
+            <p class="text-xs text-slate-500 mb-3">{{ getNodeTypeLabel(selectedNode.type) }} • mã: {{ selectedNode.key }}</p>
+
+            <div class="space-y-2">
+              <label class="block text-xs font-semibold text-slate-700">Tên hiển thị</label>
+              <input
+                type="text"
+                class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                [ngModel]="getEditableTitle(selectedNode)"
+                (ngModelChange)="updateNodeField(selectedNode, 'title', $event)"
+                [disabled]="!isEditMode || selectedNode.type === 'clause' || selectedNode.type === 'point'"
+              />
+
+              <label class="block text-xs font-semibold text-slate-700" *ngIf="selectedNode.type === 'article' || selectedNode.type === 'clause' || selectedNode.type === 'point'">Nội dung</label>
+              <editor
+                *ngIf="selectedNode.type === 'article' || selectedNode.type === 'clause' || selectedNode.type === 'point'"
+                class="node-detail-editor"
+                [ngModel]="selectedNode.subtitle"
+                (ngModelChange)="updateNodeField(selectedNode, 'content', $event)"
+                [init]="detailEditorInit"
+                [disabled]="!isEditMode"
+              ></editor>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700">Effective From</label>
+                  <input
+                    type="date"
+                    class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                    [ngModel]="getNodeEffectiveFrom(selectedNode)"
+                    (ngModelChange)="updateNodeField(selectedNode, 'effectiveFrom', $event)"
+                    [disabled]="!isEditMode"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700">Effective To</label>
+                  <input
+                    type="date"
+                    class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                    [ngModel]="getNodeEffectiveTo(selectedNode)"
+                    (ngModelChange)="updateNodeField(selectedNode, 'effectiveTo', $event)"
+                    [disabled]="!isEditMode"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <section class="xl:col-span-12">
+          <div class="tree-panel bg-white rounded-2xl border border-slate-100 shadow-sm p-6 relative">
+            <div class="mb-4 flex flex-wrap items-center gap-2">
+              <h2 class="text-lg font-semibold text-slate-900 mr-auto">Trình Chỉnh Sửa Cây Văn Bản</h2>
+              <button type="button" class="tree-toolbar-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50" (click)="undo()" [disabled]="!isEditMode || !(canUndo$ | async)">Hoàn tác</button>
+              <button type="button" class="tree-toolbar-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50" (click)="redo()" [disabled]="!isEditMode || !(canRedo$ | async)">Làm lại</button>
+              <button type="button" class="tree-toolbar-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50" (click)="expandAll()">Mở rộng tất cả</button>
+              <button type="button" class="tree-toolbar-btn px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50" (click)="collapseAll()">Thu gọn tất cả</button>
+            </div>
+
+            <div class="mb-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              {{ isEditMode ? 'Bạn có thể kéo thả, thêm/xóa node và sửa trực tiếp nội dung.' : 'Đang ở chế độ xem, dữ liệu cây chỉ hiển thị.' }}
+            </div>
+
+            <div *ngIf="!isEditMode" class="readonly-overlay absolute top-24 right-6 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-700">
+              Bật chế độ chỉnh sửa để thao tác cây văn bản.
+            </div>
+
+            <div class="rounded-xl border border-slate-200 overflow-hidden">
+              <div #treeContainer class="h-[560px] overflow-y-auto tree-editor-surface" cdkDropList [cdkDropListData]="flatNodes" (cdkDropListDropped)="onDrop($event)">
+                <div
+                  *ngFor="let node of flatNodes; trackBy: trackByNodeKey"
+                  cdkDrag
+                  [cdkDragData]="node"
+                  [cdkDragDisabled]="!isEditMode"
+                  class="tree-row px-3 py-2 text-sm border-b border-slate-100"
+                  [attr.data-node-key]="node.key"
+                  (click)="onSelectNode(node)"
+                  (cdkDragStarted)="onDragStarted(node)"
+                  (cdkDragEnded)="onDragEnded()"
+                  [ngClass]="{ 'bg-cyan-50': selectedKey === node.key, 'opacity-80': draggingNodeKey === node.key, 'bg-white': selectedKey !== node.key }"
+                >
+                  <div class="tree-node-line" [style.padding-left.px]="node.depth * 22">
+                    <div cdkDragHandle class="tree-action-btn tree-action-drag mt-0.5" title="Kéo để di chuyển node này" [class.opacity-40]="!isEditMode">↕</div>
+                    <button
+                      type="button"
+                      class="tree-action-btn"
+                      [disabled]="!node.isExpandable"
+                      (click)="toggleNode(node)"
+                    >
+                      {{ node.isExpandable ? (node.isExpanded ? '−' : '+') : '·' }}
+                    </button>
+                    <div class="tree-node-content" [title]="node.title">
+                      <div class="tree-node-main">
+                        <div class="font-medium text-slate-800" *ngIf="!isInlineEditing(node, 'title')" [innerHTML]="toDisplayHtml(node.title)" (click)="startInlineEdit(node, 'title', $event)"></div>
+                        <input
+                          *ngIf="isInlineEditing(node, 'title')"
+                          type="text"
+                          class="tree-inline-input"
+                          [ngModel]="inlineEditingValue"
+                          (ngModelChange)="inlineEditingValue = $event"
+                          (keydown)="onInlineEditEnter(node, $event)"
+                          (keydown.escape)="cancelInlineEdit($event)"
+                          (blur)="commitInlineEdit(node)"
+                          (click)="$event.stopPropagation()"
+                          autofocus
+                        />
+
+                        <div class="text-xs text-slate-600 mt-1 whitespace-pre-wrap break-words" *ngIf="canEditContent(node) && !isInlineEditing(node, 'content')" (click)="startInlineEdit(node, 'content', $event)">
+                          <span [innerHTML]="toDisplayHtml(node.subtitle)"></span>
+                        </div>
+                        <editor
+                          *ngIf="isInlineEditing(node, 'content')"
+                          class="tree-inline-editor"
+                          [ngModel]="inlineEditingValue"
+                          (ngModelChange)="inlineEditingValue = $event"
+                          (onBlur)="commitInlineEdit(node)"
+                          (click)="$event.stopPropagation()"
+                          [init]="treeEditorInit"
+                        ></editor>
+                      </div>
+
+                      <div class="tree-inline-actions" (click)="$event.stopPropagation()" *ngIf="isEditMode">
+                        <button type="button" class="tree-inline-btn" (click)="addBefore(node, $event)">+Trước</button>
+                        <button type="button" class="tree-inline-btn" (click)="addAfter(node, $event)">+Sau</button>
+                        <button type="button" class="tree-inline-btn" *ngIf="node.type !== 'chapter'" [disabled]="!canAddInside(node)" (click)="addInside(node, $event)">+Trong</button>
+                        <button type="button" class="tree-inline-btn" *ngIf="node.type === 'chapter'" (click)="addInsideSection(node, $event)">+Mục</button>
+                        <button type="button" class="tree-inline-btn" *ngIf="node.type === 'chapter'" (click)="addInsideArticle(node, $event)">+Điều</button>
+                        <button type="button" class="tree-inline-btn tree-inline-btn-danger" (click)="deleteInline(node, $event)">Xóa</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div
+    class="quick-action-dock fixed right-4 bottom-4 z-50 w-[min(92vw,18rem)] rounded-2xl border border-slate-200/80 bg-white/90 backdrop-blur-md p-3"
+    [ngClass]="{ 'quick-action-dock-collapsed': isQuickActionCollapsed }"
+  >
+    <div class="quick-action-header px-1" [ngClass]="{ 'pb-2 mb-2 border-b border-slate-200/80': !isQuickActionCollapsed }">
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Hành động nhanh</p>
+        <button
+          type="button"
+          class="quick-action-toggle"
+          (click)="toggleQuickActionDock()"
+          [attr.aria-label]="isQuickActionCollapsed ? 'Mở rộng cụm hành động nhanh' : 'Thu gọn cụm hành động nhanh'"
+          [attr.title]="isQuickActionCollapsed ? 'Mở rộng' : 'Thu gọn'"
+        >
+          {{ isQuickActionCollapsed ? '+' : '−' }}
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 mt-0.5" *ngIf="!isQuickActionCollapsed">Lưu thay đổi hoặc tới ô đang chỉnh sửa</p>
+    </div>
+
+    <div class="flex flex-col gap-2" *ngIf="!isQuickActionCollapsed">
+      <button
+        type="button"
+        class="quick-action-btn quick-action-btn-primary"
+        [disabled]="!isEditMode || isSaving"
+        (click)="saveChanges()"
+      >
+        {{ isSaving ? 'Đang lưu...' : 'Lưu thay đổi' }}
+      </button>
+      <button
+        type="button"
+        class="quick-action-btn quick-action-btn-secondary"
+        [disabled]="!isEditMode"
+        (click)="scrollToCurrentEditingField()"
+      >
+        Tới ô đang chỉnh sửa
+      </button>
+    </div>
+  </div>
+</div>

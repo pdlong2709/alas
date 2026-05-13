@@ -1,0 +1,1217 @@
+<!-- expert-review.component.html -->
+<div class="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+  <app-header></app-header>
+
+  <!-- Error State -->
+  <ng-container *ngIf="!(isLoading$ | async) && (error$ | async) as error">
+    <div class="py-32">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div
+          class="inline-flex items-center justify-center w-20 h-20 bg-red-100 rounded-full mb-6"
+        >
+          <lucide-icon
+            name="alert-circle"
+            class="w-10 h-10 text-red-600"
+          ></lucide-icon>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-900 mb-3">Đã xảy ra lỗi</h3>
+        <p class="text-gray-600 mb-8">{{ error }}</p>
+        <button
+          (click)="refreshData()"
+          class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-3 rounded-xl hover:shadow-lg transition-all"
+        >
+          <lucide-icon
+            name="refresh-cw"
+            class="w-4 h-4 inline mr-2"
+          ></lucide-icon>
+          Thử lại
+        </button>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Main Content -->
+  <ng-container *ngIf="!(isLoading$ | async) && !(error$ | async)">
+    <main class="py-8 mb-8">
+      <!-- Page Header -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 pt-15">
+        <div
+          class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 rounded-3xl shadow-2xl overflow-hidden relative"
+        >
+          <div class="absolute inset-0 opacity-10">
+            <div
+              class="absolute -top-24 -right-24 w-96 h-96 bg-white rounded-full blur-3xl"
+            ></div>
+            <div
+              class="absolute -bottom-24 -left-24 w-96 h-96 bg-white rounded-full blur-3xl"
+            ></div>
+            <div
+              class="absolute inset-0"
+              style="
+                background-image: radial-gradient(
+                  circle,
+                  rgba(255, 255, 255, 0.15) 1px,
+                  transparent 1px
+                );
+                background-size: 30px 30px;
+              "
+            ></div>
+          </div>
+          <div class="relative p-8 lg:p-10">
+            <div
+              class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+            >
+              <div class="flex items-center gap-4">
+                <div class="p-3 bg-white/20 rounded-2xl backdrop-blur-sm">
+                  <lucide-icon
+                    name="message-square"
+                    class="w-8 h-8 text-white"
+                  ></lucide-icon>
+                </div>
+                <div class="text-white">
+                  <h1 class="text-2xl lg:text-3xl font-bold">
+                    Quản lý đánh giá AI
+                  </h1>
+                  <p class="text-white/80 mt-1">
+                    Xem và quản lý các đánh giá của chuyên gia
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <button
+                  (click)="goToHome()"
+                  class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-white/20 hover:bg-white/20 transition-colors duration-200 text-white cursor-pointer"
+                >
+                  <lucide-icon name="home" class="w-4 h-4"></lucide-icon>
+                  <span class="text-sm font-medium">Trang chủ</span>
+                </button>
+                <button
+                  (click)="refreshData()"
+                  class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-white/20 hover:bg-white/20 transition-colors duration-200 text-white cursor-pointer"
+                >
+                  <lucide-icon name="refresh-cw" class="w-4 h-4"></lucide-icon>
+                  <span class="text-sm font-medium">Làm mới</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Loading Skeleton -->
+      <div
+        *ngIf="isLoadingStats$ | async"
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8"
+      >
+        <app-skeleton-stat-cards
+          [count]="3"
+          gridCols="grid-cols-3"
+        ></app-skeleton-stat-cards>
+      </div>
+
+      <!-- Stats Summary -->
+      <div *ngIf="!(isLoadingStats$ | async)">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div
+              class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-6 hover:shadow-xl hover:shadow-indigo-100/50 transition-all duration-300 hover:-translate-y-1"
+            >
+              <div class="flex items-center justify-between mb-4">
+                <div
+                  class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200"
+                >
+                  <lucide-icon
+                    name="message-square"
+                    class="w-6 h-6 text-white"
+                  ></lucide-icon>
+                </div>
+                <span
+                  class="text-xs font-semibold px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200"
+                  >Tổng số</span
+                >
+              </div>
+              <div class="text-3xl font-bold text-gray-900">
+                {{ totalReviews$ | async }}
+              </div>
+              <div class="mt-2 text-xs text-gray-400">
+                Tất cả đánh giá trong hệ thống
+              </div>
+            </div>
+            <div
+              class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-6 hover:shadow-xl hover:shadow-yellow-100/50 transition-all duration-300 hover:-translate-y-1"
+            >
+              <div class="flex items-center justify-between mb-4">
+                <div
+                  class="w-12 h-12 bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-xl flex items-center justify-center shadow-lg shadow-yellow-200"
+                >
+                  <lucide-icon
+                    name="clock"
+                    class="w-6 h-6 text-white"
+                  ></lucide-icon>
+                </div>
+                <span
+                  class="text-xs font-semibold px-3 py-1.5 rounded-full bg-yellow-50 text-yellow-700 border border-yellow-200"
+                  >Đang chờ</span
+                >
+              </div>
+              <div class="text-3xl font-bold text-gray-900">
+                {{ pendingCount$ | async }}
+              </div>
+              <div class="mt-2 text-xs text-gray-400">Đánh giá chờ xem xét</div>
+            </div>
+            <div
+              class="group bg-white rounded-2xl shadow-lg border border-gray-100 p-6 hover:shadow-xl hover:shadow-green-100/50 transition-all duration-300 hover:-translate-y-1"
+            >
+              <div class="flex items-center justify-between mb-4">
+                <div
+                  class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg shadow-green-200"
+                >
+                  <lucide-icon
+                    name="check-circle"
+                    class="w-6 h-6 text-white"
+                  ></lucide-icon>
+                </div>
+                <span
+                  class="text-xs font-semibold px-3 py-1.5 rounded-full bg-green-50 text-green-700 border border-green-200"
+                  >Đã xem xét</span
+                >
+              </div>
+              <div class="text-3xl font-bold text-gray-900">
+                {{ reviewedCount$ | async }}
+              </div>
+              <div class="mt-2 text-xs text-gray-400">Đánh giá đã hoàn tất</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+          <div [formGroup]="filterForm" class="flex flex-col lg:flex-row gap-4">
+            <div class="min-w-[170px]">
+              <app-custom-dropdown
+                [items]="statusItems"
+                [selected]="selectedStatus?.label || null"
+                (selectedChange)="onStatusChange($event)"
+                widthClass="w-full"
+                [searchable]="false"
+                placeholder="Chọn trạng thái"
+              >
+              </app-custom-dropdown>
+            </div>
+            <div class="flex-1">
+              <input
+                type="date"
+                formControlName="fromDate"
+                (change)="onFromDateChange($event)"
+                class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              />
+            </div>
+            <div class="flex-1">
+              <input
+                type="date"
+                formControlName="toDate"
+                (change)="onToDateChange($event)"
+                class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              />
+            </div>
+            <button
+              *ngIf="hasActiveFilters()"
+              (click)="clearFilters()"
+              class="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-600 hover:text-gray-900 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors duration-200"
+            >
+              <lucide-icon name="x" class="w-4 h-4"></lucide-icon>
+              Xoá bộ lọc
+            </button>
+          </div>
+          <div
+            *ngIf="hasActiveFilters()"
+            class="flex items-center gap-2 mt-3 pt-3 border-t border-gray-100"
+          >
+            <span class="text-xs text-gray-500">Đang lọc:</span>
+            <span
+              *ngIf="selectedStatus?.value"
+              class="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 text-xs rounded-full border border-indigo-200"
+            >
+              {{ getStatusLabel(selectedStatus?.value || "") }}
+              <button
+                (click)="
+                  onStatusChange({ label: 'Tất cả trạng thái', value: '' })
+                "
+                class="hover:text-indigo-900"
+              >
+                <lucide-icon name="x" class="w-3 h-3"></lucide-icon>
+              </button>
+            </span>
+            <span
+              *ngIf="selectedFromDate"
+              class="inline-flex items-center gap-1 px-2.5 py-1 bg-violet-50 text-violet-700 text-xs rounded-full border border-violet-200"
+            >
+              Từ: {{ selectedFromDate | date: "dd/MM/yyyy" }}
+              <button (click)="clearFromDate()" class="hover:text-violet-900">
+                <lucide-icon name="x" class="w-3 h-3"></lucide-icon>
+              </button>
+            </span>
+            <span
+              *ngIf="selectedToDate"
+              class="inline-flex items-center gap-1 px-2.5 py-1 bg-violet-50 text-violet-700 text-xs rounded-full border border-violet-200"
+            >
+              Đến: {{ selectedToDate | date: "dd/MM/yyyy" }}
+              <button (click)="clearToDate()" class="hover:text-violet-900">
+                <lucide-icon name="x" class="w-3 h-3"></lucide-icon>
+              </button>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden"
+        >
+          <div
+            class="flex items-center justify-between px-6 py-4 border-b border-gray-100"
+          >
+            <p class="text-sm text-gray-600">
+              Hiển thị
+              <span class="font-semibold text-gray-900">{{
+                pageInfo?.numberOfElements
+              }}</span>
+              trên
+              <span class="font-semibold text-gray-900">{{
+                pageInfo?.totalElements
+              }}</span>
+              đánh giá
+            </p>
+          </div>
+          <div *ngIf="isLoading$ | async" class="p-6">
+            <app-skeleton-table [columns]="6" [rows]="5"></app-skeleton-table>
+          </div>
+          <div *ngIf="!(isLoading$ | async)" class="overflow-x-auto">
+            <app-table
+              [columns]="tableColumns"
+              [data]="reviews"
+              [currentPage]="currentPage"
+              [pageSize]="pageSize"
+            >
+              <ng-template #customCell let-row="row" let-col="col">
+                @if (col.field === "expertName") {
+                  <app-hover-tooltip
+                    position="bottom"
+                    widthClass="w-72"
+                    [displayContent]="true"
+                  >
+                    <div trigger>
+                      <button
+                        class="inline-flex items-center gap-2 group cursor-pointer"
+                      >
+                        <div
+                          class="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center text-white text-xs font-semibold shadow-sm"
+                        >
+                          {{ getInitials(row.expertName) }}
+                        </div>
+                        <span
+                          class="text-sm font-medium text-gray-900 group-hover:text-indigo-600 transition-colors duration-150 truncate max-w-[120px]"
+                        >
+                          {{ row.expertName || "N/A" }}
+                        </span>
+                      </button>
+                    </div>
+                    <div content>
+                      <div class="space-y-2">
+                        <div
+                          class="flex items-center gap-2 pb-2 border-b border-gray-700"
+                        >
+                          <div
+                            class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-violet-400 flex items-center justify-center text-white text-sm font-bold"
+                          >
+                            {{ getInitials(row.expertName) }}
+                          </div>
+                          <div>
+                            <p class="font-semibold text-white text-sm">
+                              {{ row.expertName || "N/A" }}
+                            </p>
+                            <p class="text-gray-400 text-[10px]">Chuyên gia</p>
+                          </div>
+                        </div>
+                        <div
+                          *ngIf="row.expertEmail"
+                          class="flex items-center gap-1.5"
+                        >
+                          <span class="text-gray-400">Email:</span>
+                          <span class="text-gray-200 truncate">{{
+                            row.expertEmail
+                          }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </app-hover-tooltip>
+                }
+
+                @if (col.field === "status") {
+                  <span
+                    [class]="
+                      'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full border ' +
+                      getStatusClass(row.status)
+                    "
+                  >
+                    <span
+                      [class]="
+                        'w-1.5 h-1.5 rounded-full ' +
+                        getStatusDotClass(row.status)
+                      "
+                    ></span>
+                    {{ getStatusLabel(row.status) }}
+                  </span>
+                }
+
+                @if (col.field === "question") {
+                  <div
+                    class="truncate text-sm text-gray-600"
+                    title="{{ row.question }}"
+                  >
+                    {{ row.question }}
+                  </div>
+                }
+
+                @if (col.field === "actions") {
+                  <div class="flex items-center justify-center gap-2 w-full">
+                    <button
+                      (click)="viewDetail(row.id)"
+                      class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors duration-150 cursor-pointer"
+                      title="Xem chi tiết"
+                    >
+                      <lucide-icon name="eye" class="w-4 h-4"></lucide-icon>
+                    </button>
+                    @if (row.status === "PENDING") {
+                      <button
+                        (click)="openEditModal(row)"
+                        class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-green-600 bg-green-50 hover:bg-green-100 transition-colors duration-150 cursor-pointer"
+                        title="Xem xét & Duyệt"
+                      >
+                        <lucide-icon
+                          name="edit-2"
+                          class="w-4 h-4"
+                        ></lucide-icon>
+                      </button>
+                    }
+                  </div>
+                }
+              </ng-template>
+            </app-table>
+          </div>
+          <app-pagination
+            [shouldShow]="reviews.length >= 0"
+            [currentPage]="currentPage"
+            [pageSize]="pageSize"
+            [pageInfo]="pageInfo"
+            [displayFirstLastButtons]="true"
+            [pageDisplayType]="'block-base'"
+            (pageChange)="goToPage($event)"
+          >
+          </app-pagination>
+        </div>
+      </div>
+    </main>
+  </ng-container>
+
+  <!-- ======================== DETAIL MODAL ======================== -->
+  <div
+    *ngIf="showDetailModal"
+    class="fixed inset-0 z-50 overflow-y-auto"
+    (click)="closeDetailModal()"
+  >
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <div class="fixed inset-0 overflow-y-auto">
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div
+          class="relative bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col"
+          (click)="$event.stopPropagation()"
+        >
+          <div *ngIf="isLoadingDetail$ | async" class="p-8 text-center flex-1">
+            <div
+              class="inline-block w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"
+            ></div>
+            <p class="mt-4 text-gray-600">Đang tải chi tiết...</p>
+          </div>
+
+          <ng-container *ngIf="!(isLoadingDetail$ | async) && detail as detail">
+            <!-- Header — flex-shrink-0 so it never collapses -->
+            <div
+              class="bg-gradient-to-r from-indigo-600 to-purple-700 px-6 py-4 flex-shrink-0"
+            >
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                  <div
+                    class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center"
+                  >
+                    <lucide-icon
+                      name="message-square"
+                      class="w-6 h-6 text-white"
+                    ></lucide-icon>
+                  </div>
+                  <div>
+                    <h3 class="text-lg font-bold text-white">
+                      Chi tiết đánh giá #{{ detail.id }}
+                    </h3>
+                    <div class="flex items-center gap-3 mt-1">
+                      <span class="text-sm text-white/80">{{
+                        formatDate(detail.createdAt)
+                      }}</span>
+                      <span
+                        [class]="
+                          'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ' +
+                          getStatusClass(detail.status)
+                        "
+                      >
+                        {{ getStatusLabel(detail.status) }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  (click)="closeDetailModal()"
+                  class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+                >
+                  <lucide-icon
+                    name="x"
+                    class="w-5 h-5 text-white"
+                  ></lucide-icon>
+                </button>
+              </div>
+            </div>
+
+            <!-- Body — flex-1 + overflow-y-auto = scrollable -->
+            <div class="flex-1 overflow-y-auto p-6">
+              <div class="mb-6">
+                <div
+                  class="bg-indigo-50 rounded-xl p-4 flex items-center gap-4"
+                >
+                  <div
+                    class="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center flex-shrink-0"
+                  >
+                    <span class="text-base font-medium text-white">{{
+                      getInitials(detail.expertName)
+                    }}</span>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p class="font-semibold text-gray-900">
+                      {{ detail.expertName }}
+                    </p>
+                    <p class="text-sm text-gray-500">
+                      {{ detail.expertEmail }}
+                    </p>
+                  </div>
+                  <!-- <div class="text-right flex-shrink-0">
+                    <p class="text-xs text-gray-400">Mã câu trả lời AI</p>
+                    <p class="font-bold text-indigo-600 text-lg">
+                      #{{ detail.aiAnswerId }}
+                    </p>
+                  </div> -->
+                </div>
+              </div>
+              <div
+                class="ai-message-content"
+                [innerHTML]="sanitizeHtml(formatReviewAsAiAnswer(detail))"
+              ></div>
+            </div>
+
+            <!-- Footer — flex-shrink-0 -->
+            <div
+              class="bg-gray-50 px-6 py-3 border-t border-gray-200 flex justify-end gap-3 flex-shrink-0"
+            >
+              <button
+                (click)="closeDetailModal()"
+                class="px-5 py-2.5 border-2 border-gray-300 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-100 transition-all"
+              >
+                Đóng
+              </button>
+              <button
+                *ngIf="detail.status === 'PENDING'"
+                (click)="openEditModal(detail)"
+                class="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl text-sm font-medium hover:shadow-lg transition-all flex items-center gap-2"
+              >
+                <lucide-icon name="edit-2" class="w-4 h-4"></lucide-icon>
+                Xem xét & Duyệt
+              </button>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== EDIT MODAL ======================== -->
+  <div
+    *ngIf="showEditModal"
+    class="fixed inset-0 z-50"
+    (click)="closeEditModal()"
+  >
+    <div
+      class="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+    ></div>
+
+    <div class="fixed inset-0 overflow-y-auto">
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div
+          class="relative bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col"
+          (click)="$event.stopPropagation()"
+          style="will-change: transform"
+        >
+          <!-- Header - fixed -->
+          <div
+            class="bg-gradient-to-r from-indigo-600 to-purple-700 px-6 py-4 rounded-t-2xl flex-shrink-0 sticky top-0 z-10"
+          >
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-4">
+                <div
+                  class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center"
+                >
+                  <lucide-icon
+                    name="edit-2"
+                    class="w-6 h-6 text-white"
+                  ></lucide-icon>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-white">
+                    Xem xét & Duyệt đánh giá
+                  </h3>
+                  <p class="text-sm text-white/80">
+                    Xem xét nội dung và xác nhận đã xử lý
+                  </p>
+                </div>
+              </div>
+              <button
+                (click)="closeEditModal()"
+                class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+              >
+                <lucide-icon name="x" class="w-5 h-5 text-white"></lucide-icon>
+              </button>
+            </div>
+          </div>
+
+          <!-- Scrollable body - sử dụng CSS native scroll với hardware acceleration -->
+          <form
+            [formGroup]="editForm"
+            (ngSubmit)="onSubmitEdit()"
+            class="flex flex-col flex-1 min-h-0"
+          >
+            <div
+              class="flex-1 overflow-y-auto px-6 py-4 space-y-6"
+              style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth"
+            >
+              <!-- Nội dung form giữ nguyên -->
+              <div class="grid grid-cols-1 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2"
+                    >Nhận xét của chuyên gia</label
+                  >
+                  <textarea
+                    formControlName="comment"
+                    rows="3"
+                    class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    placeholder="Nhập nhận xét ngắn..."
+                  ></textarea>
+                </div>
+                <div
+                  class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-500"
+                >
+                  Trạng thái sẽ tự động chuyển thành:
+                  <strong class="text-green-600">Đã xem xét (REVIEWED)</strong>
+                </div>
+              </div>
+
+              <!-- Nội dung giải thích -->
+              <div class="bg-blue-50 rounded-xl p-4">
+                <h4
+                  class="text-sm font-semibold text-blue-800 mb-4 flex items-center gap-2"
+                >
+                  <lucide-icon name="file-text" class="w-4 h-4"></lucide-icon>
+                  Nội dung giải thích (có thể chỉnh sửa)
+                </h4>
+                <div class="space-y-4">
+                  <div class="bg-white rounded-xl border border-gray-100 p-4">
+                    <div class="flex items-center gap-2 mb-3">
+                      <div class="p-1.5 bg-indigo-50 rounded-lg">
+                        <lucide-icon
+                          name="file-text"
+                          class="w-4 h-4 text-indigo-600"
+                        ></lucide-icon>
+                      </div>
+                      <label class="text-sm font-medium text-gray-900"
+                        >Tóm tắt</label
+                      >
+                    </div>
+                    <textarea
+                      formControlName="editedSummary"
+                      rows="6"
+                      class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                      placeholder="Nhập tóm tắt..."
+                    ></textarea>
+                  </div>
+                  <div class="bg-white rounded-xl border border-gray-100 p-4">
+                    <div class="flex items-center gap-2 mb-3">
+                      <div class="p-1.5 bg-indigo-50 rounded-lg">
+                        <lucide-icon
+                          name="scale"
+                          class="w-4 h-4 text-indigo-600"
+                        ></lucide-icon>
+                      </div>
+                      <label class="text-sm font-medium text-gray-900"
+                        >Căn cứ pháp lý</label
+                      >
+                    </div>
+                    <textarea
+                      formControlName="editedLegalBasis"
+                      rows="6"
+                      class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                      placeholder="Nhập căn cứ pháp lý..."
+                    ></textarea>
+                  </div>
+                  <div class="bg-white rounded-xl border border-gray-100 p-4">
+                    <div class="flex items-center gap-2 mb-3">
+                      <div class="p-1.5 bg-indigo-50 rounded-lg">
+                        <lucide-icon
+                          name="book-open"
+                          class="w-4 h-4 text-indigo-600"
+                        ></lucide-icon>
+                      </div>
+                      <label class="text-sm font-medium text-gray-900"
+                        >Phân tích chi tiết</label
+                      >
+                    </div>
+                    <textarea
+                      formControlName="editedAnalysis"
+                      rows="8"
+                      class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                      placeholder="Nhập phân tích chi tiết..."
+                    ></textarea>
+                  </div>
+                  <div class="bg-white rounded-xl border border-gray-100 p-4">
+                    <div class="flex items-center gap-2 mb-3">
+                      <div class="p-1.5 bg-indigo-50 rounded-lg">
+                        <lucide-icon
+                          name="check-circle"
+                          class="w-4 h-4 text-indigo-600"
+                        ></lucide-icon>
+                      </div>
+                      <label class="text-sm font-medium text-gray-900"
+                        >Kết luận</label
+                      >
+                    </div>
+                    <textarea
+                      formControlName="editedConclusion"
+                      rows="6"
+                      class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                      placeholder="Nhập kết luận..."
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tình huống tương tự -->
+              <div class="bg-amber-50 rounded-xl border border-amber-200 p-4">
+                <div class="flex items-center justify-between mb-4">
+                  <h4
+                    class="text-sm font-semibold text-amber-800 flex items-center gap-2"
+                  >
+                    <lucide-icon
+                      name="message-square"
+                      class="w-4 h-4"
+                    ></lucide-icon>
+                    Tình huống tương tự ({{ editingSimilarCases.length }} tình
+                    huống)
+                    <span class="text-xs font-normal text-amber-600"
+                      >— Chỉ duyệt tình huống</span
+                    >
+                  </h4>
+                  <div
+                    *ngIf="editingSimilarCases.length > 0"
+                    class="flex items-center gap-2"
+                  >
+                    <span
+                      class="text-xs text-amber-700 flex items-center gap-1"
+                    >
+                      <lucide-icon
+                        name="check"
+                        class="text-green-600 w-4 h-4"
+                      ></lucide-icon>
+                      {{ getAcceptedCount(editingSimilarCases) }} /
+
+                      <lucide-icon
+                        name="clock"
+                        class="text-yellow-600 w-4 h-4"
+                      ></lucide-icon>
+                      {{ getPendingCount(editingSimilarCases) }}
+                    </span>
+                    <button
+                      type="button"
+                      (click)="acceptAllCases()"
+                      class="text-xs px-2 py-1 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors flex items-center gap-1"
+                    >
+                      <lucide-icon
+                        name="thumbs-up"
+                        class="w-3 h-3"
+                      ></lucide-icon>
+                      Duyệt tất cả
+                    </button>
+                    <button
+                      type="button"
+                      (click)="resetAllCases()"
+                      class="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-1"
+                    >
+                      <lucide-icon
+                        name="rotate-ccw"
+                        class="w-3 h-3"
+                      ></lucide-icon>
+                      Reset
+                    </button>
+                  </div>
+                </div>
+                <div
+                  *ngIf="editingSimilarCases.length === 0"
+                  class="text-center py-6 text-amber-600 text-sm"
+                >
+                  Không có tình huống tương tự nào
+                </div>
+                <div class="space-y-3">
+                  <div
+                    *ngFor="let caseItem of editingSimilarCases"
+                    [class]="
+                      'border-2 rounded-xl overflow-hidden transition-all ' +
+                      (caseItem.expertStatus === 'ACCEPTED'
+                        ? 'border-green-400 bg-green-50'
+                        : 'border-gray-200 bg-white')
+                    "
+                  >
+                    <div class="p-4">
+                      <div class="flex items-start justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                          <div class="flex items-center gap-2 flex-wrap mb-1">
+                            <span class="font-semibold text-gray-900 text-sm">{{
+                              caseItem.title
+                            }}</span>
+                            <span
+                              [class]="
+                                'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ' +
+                                getSimilarCaseStatusClass(caseItem.expertStatus)
+                              "
+                            >
+                              {{
+                                getSimilarCaseStatusLabel(caseItem.expertStatus)
+                              }}
+                            </span>
+                          </div>
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span
+                              *ngIf="caseItem.type === 'SCENARIO'"
+                              style="
+                                background: #dbeafe;
+                                color: #1d4ed8;
+                                padding: 2px 8px;
+                                border-radius: 20px;
+                                font-size: 11px;
+                                font-weight: 600;
+                              "
+                              >TÌNH HUỐNG</span
+                            >
+                            <span
+                              *ngIf="caseItem.type === 'PRECEDENT'"
+                              style="
+                                background: #ede9fe;
+                                color: #6d28d9;
+                                padding: 2px 8px;
+                                border-radius: 20px;
+                                font-size: 11px;
+                                font-weight: 600;
+                              "
+                              >ÁN LỆ</span
+                            >
+                            <span
+                              *ngIf="caseItem.reference"
+                              class="text-xs text-gray-400 italic"
+                              >{{ caseItem.reference }}</span
+                            >
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                          <button
+                            type="button"
+                            (click)="openSimilarCaseDetail(caseItem)"
+                            class="text-xs px-3 py-1.5 bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 transition-colors flex items-center gap-1"
+                          >
+                            <lucide-icon
+                              name="eye"
+                              class="w-3 h-3"
+                            ></lucide-icon>
+                            Xem chi tiết
+                          </button>
+                          <button
+                            type="button"
+                            (click)="toggleAcceptCase(caseItem.id)"
+                            [class]="
+                              'text-xs px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 ' +
+                              (caseItem.expertStatus === 'ACCEPTED'
+                                ? 'bg-green-500 text-white'
+                                : 'bg-green-100 text-green-700 hover:bg-green-200')
+                            "
+                          >
+                            <lucide-icon
+                              name="thumbs-up"
+                              class="w-3 h-3"
+                            ></lucide-icon>
+                            {{
+                              caseItem.expertStatus === "ACCEPTED"
+                                ? "✓ Đã duyệt"
+                                : "Duyệt"
+                            }}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Các bước hành động - Accordion -->
+              <div class="bg-white rounded-xl border border-gray-100 p-4">
+                <div class="flex items-center justify-between mb-4">
+                  <div class="flex items-center gap-2">
+                    <div class="p-1.5 bg-indigo-50 rounded-lg">
+                      <lucide-icon
+                        name="list"
+                        class="w-4 h-4 text-indigo-600"
+                      ></lucide-icon>
+                    </div>
+                    <label class="text-sm font-medium text-gray-900"
+                      >Các bước hành động</label
+                    >
+                    <span class="text-xs text-gray-500"
+                      >({{ editingActionSteps.length }} bước)</span
+                    >
+                  </div>
+                  <button
+                    type="button"
+                    (click)="addActionStep()"
+                    class="flex items-center gap-1 px-3 py-1.5 text-xs bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 transition-colors"
+                  >
+                    <lucide-icon name="plus" class="w-3 h-3"></lucide-icon>
+                    Thêm bước
+                  </button>
+                </div>
+
+                <div class="space-y-2">
+                  <div
+                    *ngFor="let step of editingActionSteps; let i = index"
+                    class="border border-gray-200 rounded-xl overflow-hidden transition-all hover:border-indigo-200"
+                  >
+                    <button
+                      type="button"
+                      (click)="toggleStep(i)"
+                      class="w-full flex items-center gap-3 px-4 py-3 bg-gray-50 hover:bg-indigo-50/50 transition-colors text-left"
+                    >
+                      <span
+                        class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold flex items-center justify-center flex-shrink-0"
+                      >
+                        {{ i + 1 }}
+                      </span>
+                      <span
+                        class="flex-1 text-sm font-medium text-gray-800 truncate"
+                      >
+                        {{
+                          step.title || "Bước " + (i + 1) + ": chưa có tiêu đề"
+                        }}
+                      </span>
+                      <div class="flex items-center gap-2 flex-shrink-0">
+                        <button
+                          type="button"
+                          (click)="
+                            removeActionStep(i); $event.stopPropagation()
+                          "
+                          class="p-1 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        >
+                          <lucide-icon
+                            name="trash-2"
+                            class="w-3.5 h-3.5"
+                          ></lucide-icon>
+                        </button>
+                        <lucide-icon
+                          [name]="openSteps[i] ? 'chevron-up' : 'chevron-down'"
+                          class="w-4 h-4 text-gray-400"
+                        ></lucide-icon>
+                      </div>
+                    </button>
+
+                    <div
+                      *ngIf="openSteps[i]"
+                      class="p-4 border-t border-gray-100 bg-white space-y-3"
+                    >
+                      <div>
+                        <label
+                          class="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-1.5"
+                          >Tiêu đề bước</label
+                        >
+                        <input
+                          type="text"
+                          [value]="step.title"
+                          (input)="
+                            updateStepTitle(i, $any($event.target).value)
+                          "
+                          class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent mb-2"
+                          [placeholder]="
+                            'Bước ' + (i + 1) + ': Nhập tiêu đề...'
+                          "
+                        />
+                        <label
+                          class="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-1.5"
+                          >Mô tả chi tiết</label
+                        >
+                        <textarea
+                          [value]="step.description"
+                          (input)="
+                            updateStepDescription(i, $any($event.target).value)
+                          "
+                          rows="3"
+                          class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                          placeholder="Nhập mô tả chi tiết cho bước này..."
+                        ></textarea>
+                      </div>
+
+                      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+                        <div>
+                          <label
+                            class="block text-xs font-medium text-amber-600 mb-1.5"
+                            >Giấy tờ cần</label
+                          >
+                          <textarea
+                            [value]="
+                              step.requiredDocs
+                                .replace('Giấy tờ cần:', '')
+                                .trim()
+                            "
+                            (input)="
+                              updateStepRequiredDocs(
+                                i,
+                                'Giấy tờ cần: ' + $any($event.target).value
+                              )
+                            "
+                            rows="3"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                            placeholder="Danh sách giấy tờ..."
+                          ></textarea>
+                        </div>
+                        <div>
+                          <label
+                            class="block text-xs font-medium text-green-600 mb-1.5"
+                            >Cơ quan</label
+                          >
+                          <textarea
+                            [value]="
+                              step.authority.replace('Cơ quan:', '').trim()
+                            "
+                            (input)="
+                              updateStepAuthority(
+                                i,
+                                'Cơ quan: ' + $any($event.target).value
+                              )
+                            "
+                            rows="3"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                            placeholder="Cơ quan liên quan..."
+                          ></textarea>
+                        </div>
+                        <div>
+                          <label
+                            class="block text-xs font-medium text-orange-600 mb-1.5"
+                            >Thời hạn</label
+                          >
+                          <textarea
+                            [value]="
+                              step.deadline.replace('Thời hạn:', '').trim()
+                            "
+                            (input)="
+                              updateStepDeadline(
+                                i,
+                                'Thời hạn: ' + $any($event.target).value
+                              )
+                            "
+                            rows="3"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                            placeholder="Thời hạn thực hiện..."
+                          ></textarea>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  *ngIf="editingActionSteps.length === 0"
+                  class="text-center py-8 border-2 border-dashed border-gray-200 rounded-xl mt-2"
+                >
+                  <lucide-icon
+                    name="list"
+                    class="w-8 h-8 text-gray-300 mx-auto mb-2"
+                  ></lucide-icon>
+                  <p class="text-sm text-gray-400">
+                    Chưa có bước hành động nào
+                  </p>
+                  <button
+                    type="button"
+                    (click)="addActionStep()"
+                    class="mt-2 text-xs text-indigo-600 hover:text-indigo-700"
+                  >
+                    + Thêm bước đầu tiên
+                  </button>
+                </div>
+              </div>
+
+              <!-- Lưu ý quan trọng -->
+              <div class="grid grid-cols-1 gap-4">
+                <div class="bg-white rounded-xl border border-gray-100 p-4">
+                  <div class="flex items-center gap-2 mb-3">
+                    <div class="p-1.5 bg-amber-50 rounded-lg">
+                      <lucide-icon
+                        name="alert-triangle"
+                        class="w-4 h-4 text-amber-600"
+                      ></lucide-icon>
+                    </div>
+                    <label class="text-sm font-medium text-gray-900"
+                      >Lưu ý quan trọng</label
+                    >
+                  </div>
+                  <textarea
+                    formControlName="editedNote"
+                    rows="6"
+                    class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    placeholder="Nhập lưu ý quan trọng..."
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Footer - fixed -->
+            <div
+              class="bg-gray-50 px-6 py-3 border-t border-gray-200 flex justify-between items-center flex-shrink-0 rounded-b-2xl"
+            >
+              <div
+                *ngIf="editingSimilarCases.length > 0"
+                class="text-xs text-gray-500 flex items-center gap-3"
+              >
+                <span
+                  class="flex items-center gap-1 text-green-600 font-medium"
+                >
+                  <lucide-icon name="thumbs-up" class="w-3 h-3"></lucide-icon>
+                  {{ getAcceptedCount(editingSimilarCases) }} tình huống được
+                  duyệt
+                </span>
+              </div>
+              <div *ngIf="editingSimilarCases.length === 0"></div>
+              <div class="flex gap-3">
+                <button
+                  type="button"
+                  (click)="closeEditModal()"
+                  class="px-5 py-2.5 border-2 border-gray-300 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-100 transition-all"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  [disabled]="editForm.invalid || (isUpdating$ | async)"
+                  class="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl text-sm font-medium hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <lucide-icon
+                    *ngIf="isUpdating$ | async"
+                    name="loader-2"
+                    class="w-4 h-4 animate-spin"
+                  ></lucide-icon>
+                  {{
+                    (isUpdating$ | async)
+                      ? "Đang xử lý..."
+                      : "Xác nhận đã xem xét"
+                  }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== SIMILAR CASE DETAIL MODAL ======================== -->
+  <div
+    *ngIf="showSimilarCaseModal && selectedSimilarCase"
+    class="fixed inset-0 z-[60] flex items-center justify-center p-4"
+    (click)="closeSimilarCaseModal()"
+  >
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+    <div
+      class="relative bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] overflow-hidden flex flex-col"
+      (click)="$event.stopPropagation()"
+    >
+      <div
+        class="sticky top-0 p-6 border-b border-indigo-100/50 bg-gradient-to-r from-indigo-50/50 to-purple-50/50 flex items-center justify-between flex-shrink-0"
+      >
+        <div class="flex-1 min-w-0">
+          <h3 class="text-xl font-semibold text-gray-900 truncate">
+            {{ selectedSimilarCase.title }}
+          </h3>
+          <div class="flex items-center gap-2 mt-1 flex-wrap">
+            <span
+              [class]="
+                'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ' +
+                getSimilarCaseStatusClass(selectedSimilarCase.expertStatus)
+              "
+            >
+              {{ getSimilarCaseStatusLabel(selectedSimilarCase.expertStatus) }}
+            </span>
+            <span
+              *ngIf="selectedSimilarCase.reference"
+              class="text-xs text-gray-400 italic"
+            >
+              {{ selectedSimilarCase.reference }}
+            </span>
+          </div>
+        </div>
+        <button
+          (click)="closeSimilarCaseModal()"
+          class="p-2 hover:bg-gray-200/50 rounded-lg transition-all flex-shrink-0 ml-4"
+        >
+          <lucide-icon name="x" class="w-5 h-5 text-gray-600"></lucide-icon>
+        </button>
+      </div>
+      <div
+        class="overflow-y-auto flex-1 p-8"
+        [innerHTML]="sanitizeHtml(formatSimilarCaseDetail(selectedSimilarCase))"
+      ></div>
+      <div
+        class="border-t border-gray-100 px-6 py-3 bg-gray-50 flex items-center justify-between flex-shrink-0"
+      >
+        <div class="text-xs text-gray-500">
+          Thay đổi trạng thái ở màn hình xem xét
+        </div>
+        <div class="flex items-center gap-3">
+          <button
+            (click)="navigateToFullViewFromSimilarModal()"
+            class="px-4 py-2 bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-xl text-sm font-medium hover:from-emerald-700 hover:to-green-700 transition-all duration-300 shadow-md hover:shadow-lg flex items-center gap-2"
+          >
+            <lucide-icon name="eye" class="w-4 h-4"></lucide-icon>
+            Xem đầy đủ
+          </button>
+          <button
+            (click)="closeSimilarCaseModal()"
+            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-300 transition-colors flex items-center gap-2"
+          >
+            <lucide-icon name="x" class="w-4 h-4"></lucide-icon>
+            Đóng
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-footer></app-footer>
+</div>

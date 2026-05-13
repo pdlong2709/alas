@@ -1,0 +1,41 @@
+:host {
+  --tw-bg-opacity: 1;
+}
+
+.line-clamp-2 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+}
+
+.line-clamp-3 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Bo góc dropdown panel */
+.custom-panel {
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+
+/* Bo góc form-field */
+.custom-field .mat-mdc-text-field-wrapper {
+  border-radius: 16px !important;
+}
+
+/* Làm dropdown mềm hơn */
+.mat-mdc-select-panel {
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+}
